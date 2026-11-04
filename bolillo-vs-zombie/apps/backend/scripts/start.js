@@ -1,11 +1,14 @@
 const { spawn } = require("node:child_process")
+const path = require("node:path")
 
 const medusaCli = require.resolve("@medusajs/cli/cli.js")
 const port = process.env.PORT || "9000"
+const serverDir = path.join(__dirname, "..", ".medusa", "server")
+
 const medusa = spawn(
   process.execPath,
   [medusaCli, "start", "--host", "0.0.0.0", "--port", port],
-  { stdio: "inherit" }
+  { stdio: "inherit", cwd: serverDir }
 )
 
 for (const signal of ["SIGINT", "SIGTERM"]) {
