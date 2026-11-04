@@ -1,7 +1,6 @@
 {
   "name": "bolillo-vs-zombie",
   "private": false,
-  "packageManager": "npm@11.6.1",
   "engines": {
     "node": ">=22.22.0"
   },
