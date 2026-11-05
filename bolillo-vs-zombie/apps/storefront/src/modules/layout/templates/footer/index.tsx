@@ -25,28 +25,7 @@ export default function Footer() {
 
           {/* Navegación */}
           <div>
-            <h3 className="mb-4 text-xs font-bold uppercase tracking-widest text-[#b4bd8c]">
-              Explorar
-            </h3>
-
-            <ul className="space-y-3 text-sm">
-              <li>
-                <LocalizedClientLink
-                  href="/store"
-                  className="transition-colors hover:text-[#a8b38a]"
-                >
-                  Refugio
-                </LocalizedClientLink>
-              </li>
-              <li>
-                <LocalizedClientLink
-                  href="/about"
-                  className="transition-colors hover:text-[#a8b38a]"
-                >
-                  Archivo
-                </LocalizedClientLink>
-              </li>
-            </ul>
+            
           </div>
 
           {/* Mensaje */}
@@ -62,10 +41,6 @@ export default function Footer() {
           </p>
         </div>
 
-        </div>
-
-        <div className="mt-10 border-t border-[#34372e] pt-6 text-xs text-[#777a70]">
-          © {new Date().getFullYear()} Zona Cero. Sobrevive un día más.
         </div>
 
       </div>

@@ -51,10 +51,8 @@ const Hero = () => {
             data-analytics-event="hero_enter_shelter_click"
             className="group inline-flex items-center gap-4 bg-[#a8b38a] px-6 py-4 text-sm font-black uppercase tracking-wide text-[#10120e] transition hover:bg-[#bdc8a0]"
           >
-            Entrar al refugio
-            <span className="text-lg transition-transform group-hover:translate-x-1">
-              →
-            </span>
+            REGSTRATE PARA EL ACCESO ANTICIPADO
+            
           </Link>
 
           {/* Características */}
@@ -97,22 +95,10 @@ const Hero = () => {
 
           <div className="relative overflow-hidden border border-[#515743] bg-[#171b13]">
             <img
-              src="/images/zona-cero-hero.jpg"
-              alt="Escenario de Bolillo vs Zombie: una ciudad infestada de zombies"
-              className="aspect-[4/5] w-full object-cover sm:aspect-[5/4] lg:aspect-[4/5]"
+              src="/images/videojuegoPortada.jpeg"
+              alt="Portada de Bolillo vs Zombie: un sobreviviente enfrenta zombies en un pueblo mexicano"
+              className="aspect-[3/2] w-full object-cover"
             />
-
-            {/* Etiqueta sobre la imagen */}
-            <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#0c0e0b] via-[#0c0e0b]/75 to-transparent p-5 pt-20 sm:p-7 sm:pt-24">
-              <p className="mb-2 text-xs font-bold uppercase tracking-[0.25em] text-[#b4bd8c]">
-                Zona de peligro
-              </p>
-              <h2 className="text-xl font-black uppercase sm:text-2xl">
-                Cuando anochece,
-                <br />
-                nadie está a salvo.
-              </h2>
-            </div>
           </div>
 
           {/* Indicador decorativo */}
@@ -122,17 +108,7 @@ const Hero = () => {
         </div>
       </div>
 
-      {/* Franja inferior */}
-      <div className="border-t border-[#34382c] bg-[#10120e]">
-        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3 px-6 py-4 md:px-12">
-          <p className="text-[10px] uppercase tracking-[0.2em] text-[#777a70]">
-            Sobrevive. Improvisa. No te dejes morder.
-          </p>
-          <p className="text-[10px] font-semibold uppercase tracking-widest text-[#8d9572]">
-            El fin del mundo, a la mexicana.
-          </p>
-        </div>
-      </div>
+      
     </section>
   );
 };

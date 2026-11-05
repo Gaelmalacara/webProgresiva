@@ -17,6 +17,13 @@ export default async function Nav() {
             <div className="h-full">
               <SideMenu locales={locales} currentLocale={currentLocale} />
             </div>
+            <LocalizedClientLink
+              href="/arte"
+              className="ml-5 text-small-regular text-ui-fg-subtle transition-colors duration-200 hover:text-[#a8b38a]"
+              data-testid="nav-art-link"
+            >
+              Arte
+            </LocalizedClientLink>
           </div>
 
           <div className="flex items-center h-full">
