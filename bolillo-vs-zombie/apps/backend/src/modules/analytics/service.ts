@@ -1,12 +1,14 @@
 import { MedusaService } from "@medusajs/framework/utils"
 import AnalyticsEvent from "./models/analytics-event"
+import EarlyAccessRegistration from "./models/early-access-registration"
 import {
-  ANALYTICS_EVENT_NAMES,
+  ANALYTICS_SUMMARY_EVENT_NAMES,
   type AnalyticsEventInput,
 } from "./types"
 
 class AnalyticsModuleService extends MedusaService({
   AnalyticsEvent,
+  EarlyAccessRegistration,
 }) {
   async recordEvent(input: AnalyticsEventInput) {
     const existing = await this.listAnalyticsEvents({
@@ -35,7 +37,7 @@ class AnalyticsModuleService extends MedusaService({
 
   async getSummary(from: Date, to: Date) {
     const eventCounts = new Map<string, number>(
-      ANALYTICS_EVENT_NAMES.map((eventName) => [eventName, 0])
+      ANALYTICS_SUMMARY_EVENT_NAMES.map((eventName) => [eventName, 0])
     )
     const pageViewsByPath = new Map<string, number>()
     let totalEvents = 0
@@ -75,10 +77,54 @@ class AnalyticsModuleService extends MedusaService({
       }
     }
 
+    const [, earlyAccessCount] =
+      await this.listAndCountEarlyAccessRegistrations(
+        {
+          created_at: {
+            $gte: from,
+            $lte: to,
+          },
+        },
+        { take: 1, skip: 0 }
+      )
+
+    eventCounts.set("early_access_registered", earlyAccessCount)
+    totalEvents += earlyAccessCount
+
     return {
       total_events: totalEvents,
       events_by_name: Object.fromEntries(eventCounts),
       page_views_by_path: Object.fromEntries(pageViewsByPath),
+    }
+  }
+
+  async registerEarlyAccess(input: {
+    customer_id: string
+    email: string
+    first_name: string | null
+    last_name: string | null
+  }) {
+    const existing = await this.listEarlyAccessRegistrations({
+      customer_id: input.customer_id,
+    })
+
+    if (existing.length > 0) {
+      return { registration: existing[0], created: false }
+    }
+
+    try {
+      const registration = await this.createEarlyAccessRegistrations(input)
+      return { registration, created: true }
+    } catch (error) {
+      const duplicate = await this.listEarlyAccessRegistrations({
+        customer_id: input.customer_id,
+      })
+
+      if (duplicate.length > 0) {
+        return { registration: duplicate[0], created: false }
+      }
+
+      throw error
     }
   }
 }

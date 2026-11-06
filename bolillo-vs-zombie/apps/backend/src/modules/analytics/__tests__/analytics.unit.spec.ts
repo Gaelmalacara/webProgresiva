@@ -24,9 +24,25 @@ describe("analytics event validation", () => {
     expect(
       analyticsEventSchema.safeParse({
         ...validEvent,
+        event_name: "early_access_registered",
+      }).success
+    ).toBe(false)
+
+    expect(
+      analyticsEventSchema.safeParse({
+        ...validEvent,
         path: "//example.com/store?email=visitor",
       }).success
     ).toBe(false)
+  })
+
+  it("accepts the early access call-to-action click metric", () => {
+    expect(
+      analyticsEventSchema.safeParse({
+        ...validEvent,
+        event_name: "early_access_cta_click",
+      }).success
+    ).toBe(true)
   })
 
   it("rejects additional fields that could contain unnecessary personal data", () => {

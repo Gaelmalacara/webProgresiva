@@ -1,6 +1,6 @@
-import Link from "next/link";
+import EarlyAccessButton from "../early-access-button"
 
-const Hero = () => {
+const Hero = ({ isAuthenticated }: { isAuthenticated: boolean }) => {
   return (
     <section className="overflow-hidden bg-[#0c0e0b] text-[#f2f1e9]">
       {/* Barra superior */}
@@ -46,14 +46,7 @@ const Hero = () => {
           </p>
 
           {/* Botón principal */}
-          <Link
-            href="/"
-            data-analytics-event="hero_enter_shelter_click"
-            className="group inline-flex items-center gap-4 bg-[#a8b38a] px-6 py-4 text-sm font-black uppercase tracking-wide text-[#10120e] transition hover:bg-[#bdc8a0]"
-          >
-            REGSTRATE PARA EL ACCESO ANTICIPADO
-            
-          </Link>
+          <EarlyAccessButton isAuthenticated={isAuthenticated} />
 
           {/* Características */}
           <div className="mt-10 grid w-full max-w-lg grid-cols-3 border-y border-[#34382c] py-5">

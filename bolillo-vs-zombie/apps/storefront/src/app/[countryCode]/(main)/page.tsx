@@ -4,6 +4,7 @@ import FeaturedProducts from "@modules/home/components/featured-products"
 import Hero from "@modules/home/components/hero"
 import { listCollections } from "@lib/data/collections"
 import { getRegion } from "@lib/data/regions"
+import { retrieveCustomer } from "@lib/data/customer"
 
 export const metadata: Metadata = {
   title: "Obsidian Interactive",
@@ -13,7 +14,10 @@ export const metadata: Metadata = {
 export default async function Home(props: {
   params: Promise<{ countryCode: string }>
 }) {
-  const params = await props.params
+  const [params, customer] = await Promise.all([
+    props.params,
+    retrieveCustomer(),
+  ])
 
   const { countryCode } = params
 
@@ -29,7 +33,7 @@ export default async function Home(props: {
 
   return (
     <>
-      <Hero />
+      <Hero isAuthenticated={Boolean(customer)} />
       <div className="py-12">
         <ul className="flex flex-col gap-x-6">
           <FeaturedProducts collections={collections} region={region} />

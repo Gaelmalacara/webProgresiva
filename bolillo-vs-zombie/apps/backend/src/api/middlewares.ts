@@ -24,5 +24,15 @@ export default defineMiddlewares({
       matcher: "/admin/analytics",
       middlewares: [authenticate("user", ["session", "bearer"])],
     },
+    {
+      methods: ["GET"],
+      matcher: "/admin/early-access",
+      middlewares: [authenticate("user", ["session", "bearer"])],
+    },
+    {
+      methods: ["POST"],
+      matcher: "/store/early-access",
+      middlewares: [authenticate("customer", ["session", "bearer"])],
+    },
   ],
 })

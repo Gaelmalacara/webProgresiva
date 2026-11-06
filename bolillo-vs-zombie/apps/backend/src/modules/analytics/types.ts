@@ -3,9 +3,15 @@ import { z } from "@medusajs/framework/zod"
 export const ANALYTICS_EVENT_NAMES = [
   "page_view",
   "hero_enter_shelter_click",
+  "early_access_cta_click",
   "side_menu_store_click",
   "nav_home_click",
   "product_add_to_cart_success",
+] as const
+
+export const ANALYTICS_SUMMARY_EVENT_NAMES = [
+  ...ANALYTICS_EVENT_NAMES,
+  "early_access_registered",
 ] as const
 
 export const analyticsEventSchema = z

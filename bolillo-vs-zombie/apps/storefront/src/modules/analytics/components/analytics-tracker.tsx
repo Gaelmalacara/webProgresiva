@@ -6,6 +6,7 @@ import { useEffect, useRef } from "react"
 type AnalyticsEventName =
   | "page_view"
   | "hero_enter_shelter_click"
+  | "early_access_cta_click"
   | "side_menu_store_click"
   | "nav_home_click"
   | "product_add_to_cart_success"
@@ -13,6 +14,7 @@ type AnalyticsEventName =
 const EVENT_NAMES = new Set<AnalyticsEventName>([
   "page_view",
   "hero_enter_shelter_click",
+  "early_access_cta_click",
   "side_menu_store_click",
   "nav_home_click",
   "product_add_to_cart_success",

@@ -17,9 +17,11 @@
     "events": {
       "page_view": "Page views",
       "hero_enter_shelter_click": "Enter shelter clicks",
+      "early_access_cta_click": "Early access clicks",
       "side_menu_store_click": "Store menu clicks",
       "nav_home_click": "Home clicks",
-      "product_add_to_cart_success": "Products added to cart"
+      "product_add_to_cart_success": "Products added to cart",
+      "early_access_registered": "Early access registrations"
     }
   }
 }

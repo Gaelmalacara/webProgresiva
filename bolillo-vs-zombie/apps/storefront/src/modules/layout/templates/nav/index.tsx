@@ -2,11 +2,13 @@ import { listLocales } from "@lib/data/locales"
 import { getLocale } from "@lib/data/locale-actions"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import SideMenu from "@modules/layout/components/side-menu"
+import { retrieveCustomer } from "@lib/data/customer"
 
 export default async function Nav() {
-  const [locales, currentLocale] = await Promise.all([
+  const [locales, currentLocale, customer] = await Promise.all([
     listLocales(),
     getLocale(),
+    retrieveCustomer(),
   ])
 
   return (
@@ -38,13 +40,24 @@ export default async function Nav() {
           </div>
 
           <div className="flex-1 basis-0 flex justify-end">
-            <LocalizedClientLink
-              href="/account?view=register"
-              className="inline-flex h-10 items-center border border-[#a8b38a] px-4 text-xs font-bold uppercase tracking-wider text-[#b4bd8c] transition-colors duration-200 hover:bg-[#a8b38a] hover:text-[#10120e] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#b4bd8c]"
-              data-testid="nav-register-link"
-            >
-              Regístrate
-            </LocalizedClientLink>
+            {customer ? (
+              <LocalizedClientLink
+                href="/account/profile"
+                className="max-w-40 truncate text-sm font-semibold text-[#b4bd8c] transition-colors duration-200 hover:text-[#f2f1e9] sm:max-w-56"
+                data-testid="nav-profile-link"
+              >
+                {`${customer.first_name ?? ""} ${customer.last_name ?? ""}`.trim() ||
+                  customer.email}
+              </LocalizedClientLink>
+            ) : (
+              <LocalizedClientLink
+                href="/account?view=register"
+                className="inline-flex h-10 items-center border border-[#a8b38a] px-4 text-xs font-bold uppercase tracking-wider text-[#b4bd8c] transition-colors duration-200 hover:bg-[#a8b38a] hover:text-[#10120e] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#b4bd8c]"
+                data-testid="nav-register-link"
+              >
+                Regístrate
+              </LocalizedClientLink>
+            )}
           </div>
         </nav>
       </header>

@@ -20,9 +20,11 @@
     "events": {
       "page_view": "Visitas a páginas",
       "hero_enter_shelter_click": "Clics en «Entrar al refugio»",
+      "early_access_cta_click": "Clics en «Acceso anticipado»",
       "side_menu_store_click": "Clics en la tienda del menú",
       "nav_home_click": "Clics en el inicio",
-      "product_add_to_cart_success": "Productos añadidos al carrito"
+      "product_add_to_cart_success": "Productos añadidos al carrito",
+      "early_access_registered": "Registros de acceso anticipado"
     }
   }
 }

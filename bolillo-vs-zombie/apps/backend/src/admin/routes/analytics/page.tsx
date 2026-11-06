@@ -80,7 +80,11 @@ const AnalyticsPage = () => {
   const clicks = Object.entries(
     summary?.events_by_name ?? {}
   )
-    .filter(([eventName]) => eventName !== "page_view")
+    .filter(
+      ([eventName]) =>
+        eventName !== "page_view" &&
+        eventName !== "early_access_registered"
+    )
     .reduce((total, [, count]) => total + count, 0);
 
   const popularPages = Object.entries(

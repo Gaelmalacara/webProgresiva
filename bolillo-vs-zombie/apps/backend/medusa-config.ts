@@ -73,7 +73,7 @@ module.exports = defineConfig({
                 window.localStorage.setItem("lng", "es");
               </script>
               <style>
-                #medusa aside nav.py-3 .gap-y-1 > div:not(:has(a[href$="/customers"])):not(:has(a[href$="/analytics"])) {
+                #medusa aside nav.py-3 .gap-y-1 > div:not(:has(a[href$="/customers"])):not(:has(a[href$="/analytics"])):not(:has(a[href$="/early-access"])) {
                   display: none !important;
                 }
                 #medusa aside > div > div > div > div:has(> div > div > a[href$="/settings"]) {
