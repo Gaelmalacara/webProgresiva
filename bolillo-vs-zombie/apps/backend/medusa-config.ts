@@ -1,14 +1,20 @@
 import { loadEnv, defineConfig } from "@medusajs/framework/utils";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
 loadEnv(process.env.NODE_ENV || "development", process.cwd());
 
 const isProduction = process.env.NODE_ENV === "production";
 const redisUrl = process.env.REDIS_URL;
-const obsidianIcon = readFileSync(
-  resolve(__dirname, "../storefront/src/app/icon.png")
-).toString("base64");
+
+const iconCandidates = [
+  resolve(process.cwd(), "src/assets/icon.png"),
+  resolve(process.cwd(), "../../src/assets/icon.png"),
+  resolve(__dirname, "../src/assets/icon.png"),
+  resolve(__dirname, "../storefront/src/app/icon.png"),
+];
+const iconPath = iconCandidates.find((p) => existsSync(p));
+const obsidianIcon = iconPath ? readFileSync(iconPath).toString("base64") : "";
 
 if (isProduction && !redisUrl) {
   console.error("REDIS_URL is required when NODE_ENV=production.");
