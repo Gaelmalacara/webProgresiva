@@ -42,11 +42,11 @@ export default function EarlyAccessButton({
           onClick={handleRegister}
           disabled={isPending}
           data-analytics-event="early_access_cta_click"
-          className="group inline-flex items-center gap-4 bg-[#a8b38a] px-6 py-4 text-sm font-black uppercase tracking-wide text-[#10120e] transition hover:bg-[#bdc8a0] disabled:cursor-wait disabled:opacity-70"
+          className="group flex w-full max-w-lg items-center justify-between gap-3 bg-[#a8b38a] px-4 py-4 text-left text-xs font-black uppercase leading-5 tracking-wide text-[#10120e] transition hover:bg-[#bdc8a0] disabled:cursor-wait disabled:opacity-70 sm:inline-flex sm:w-auto sm:justify-start sm:gap-4 sm:px-6 sm:text-sm"
         >
           {isPending ? "REGISTRANDO..." : "REGISTRATE PARA EL ACCESO ANTICIPADO"}
           {!isPending && (
-            <span className="text-lg transition-transform group-hover:translate-x-1">
+            <span className="shrink-0 text-lg transition-transform group-hover:translate-x-1">
               →
             </span>
           )}
@@ -55,10 +55,10 @@ export default function EarlyAccessButton({
         <LocalizedClientLink
           href="/account?view=register"
           data-analytics-event="early_access_cta_click"
-          className="group inline-flex items-center gap-4 bg-[#a8b38a] px-6 py-4 text-sm font-black uppercase tracking-wide text-[#10120e] transition hover:bg-[#bdc8a0]"
+          className="group flex w-full max-w-lg items-center justify-between gap-3 bg-[#a8b38a] px-4 py-4 text-left text-xs font-black uppercase leading-5 tracking-wide text-[#10120e] transition hover:bg-[#bdc8a0] sm:inline-flex sm:w-auto sm:justify-start sm:gap-4 sm:px-6 sm:text-sm"
         >
           REGISTRATE PARA EL ACCESO ANTICIPADO
-          <span className="text-lg transition-transform group-hover:translate-x-1">
+          <span className="shrink-0 text-lg transition-transform group-hover:translate-x-1">
             →
           </span>
         </LocalizedClientLink>
@@ -68,7 +68,7 @@ export default function EarlyAccessButton({
         <div
           role={alert === "error" ? "alert" : "status"}
           aria-live="polite"
-          className="fixed left-1/2 top-20 z-[60] flex w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 items-center justify-between gap-4 border border-[#697154] bg-[#171b13] px-5 py-4 text-sm text-[#f2f1e9] shadow-xl"
+          className="fixed left-1/2 top-20 z-[60] flex w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 items-start justify-between gap-3 border border-[#697154] bg-[#171b13] px-4 py-4 text-sm leading-5 text-[#f2f1e9] shadow-xl sm:items-center sm:px-5"
         >
           <span>
             {alert === "registered" && "Tu acceso fue registrado."}

@@ -1,9 +1,14 @@
 import { loadEnv, defineConfig } from "@medusajs/framework/utils";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 
 loadEnv(process.env.NODE_ENV || "development", process.cwd());
 
 const isProduction = process.env.NODE_ENV === "production";
 const redisUrl = process.env.REDIS_URL;
+const obsidianIcon = readFileSync(
+  resolve(__dirname, "../storefront/src/app/icon.png")
+).toString("base64");
 
 if (isProduction && !redisUrl) {
   console.error("REDIS_URL is required when NODE_ENV=production.");
@@ -73,14 +78,56 @@ module.exports = defineConfig({
                 window.localStorage.setItem("lng", "es");
               </script>
               <style>
-                #medusa aside nav.py-3 .gap-y-1 > div:not(:has(a[href$="/customers"])):not(:has(a[href$="/analytics"])):not(:has(a[href$="/early-access"])) {
-                  display: none !important;
-                }
-                #medusa aside > div > div > div > div:has(> div > div > a[href$="/settings"]) {
-                  display: none !important;
-                }
-              </style>
-            `;
+                  #medusa div:has(> svg.rounded-\\[10px\\]) {
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    width: 44px;
+                    height: 44px;
+                  }
+                  #medusa div:has(> svg.rounded-\\[10px\\]) > svg {
+                    display: none !important;
+                  }
+                  #medusa div:has(> svg.rounded-\\[10px\\])::before {
+                    content: "";
+                    display: block;
+                    width: 44px;
+                    height: 44px;
+                    background: url("data:image/png;base64,${obsidianIcon}") center / contain no-repeat;
+                  }
+                  #medusa aside nav.py-3 .gap-y-1 > div:not(:has(a[href$="/customers"])):not(:has(a[href$="/analytics"])):not(:has(a[href$="/early-access"])) {
+                    display: none !important;
+                  }
+                  #medusa aside > div > div > div > div:has(> div > div > a[href$="/settings"]) {
+                    display: none !important;
+                  }
+                </style>
+                <script>
+                  (() => {
+                    const updateLoginBranding = () => {
+                      const heading = Array.from(document.querySelectorAll("h1")).find(
+                        (element) => element.textContent?.trim() === "Bienvenido a Medusa"
+                      );
+
+                      if (!heading) {
+                        return;
+                      }
+
+                      heading.textContent = "Bienvenido a Obsidian Interactive";
+                      heading.style.textAlign = "center";
+                      document.title = "Bienvenido a Obsidian Interactive - Obsidian Interactive";
+                    };
+
+                    const observer = new MutationObserver(updateLoginBranding);
+                    observer.observe(document.documentElement, {
+                      childList: true,
+                      subtree: true,
+                      characterData: true,
+                    });
+                    updateLoginBranding();
+                  })();
+                </script>
+              `;
 
             return html.replace("</head>", `${customization}</head>`);
           },

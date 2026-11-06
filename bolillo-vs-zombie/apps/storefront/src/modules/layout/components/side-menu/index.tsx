@@ -36,7 +36,7 @@ const SideMenu = ({ locales, currentLocale }: SideMenuProps) => {
               <div className="relative flex h-full">
                 <Popover.Button
                   data-testid="nav-menu-button"
-                  className="relative h-full flex items-center transition-all ease-out duration-200 focus:outline-none hover:text-[#a8b38a] transition-colors duration-200"
+                  className="relative flex h-full min-h-11 items-center py-2 pr-1 transition-colors duration-200 hover:text-[#a8b38a] focus:outline-none"
                 >
                   Menu
                 </Popover.Button>
@@ -60,13 +60,19 @@ const SideMenu = ({ locales, currentLocale }: SideMenuProps) => {
                 leaveFrom="opacity-100 backdrop-blur-2xl"
                 leaveTo="opacity-0"
               >
-                <PopoverPanel className="flex flex-col absolute w-full pr-4 sm:pr-0 sm:w-1/3 2xl:w-1/4 sm:min-w-min h-[calc(100vh-1rem)] z-[51] inset-x-0 text-sm text-ui-fg-on-color m-2 backdrop-blur-2xl">
+                <PopoverPanel className="absolute inset-x-0 z-[51] m-2 flex h-[calc(100dvh-1rem)] max-h-[calc(100dvh-1rem)] w-[calc(100vw-2rem)] flex-col pr-4 text-sm text-ui-fg-on-color backdrop-blur-2xl sm:inset-x-auto sm:left-0 sm:w-1/3 sm:min-w-min sm:pr-0 2xl:w-1/4">
                   <div
                     data-testid="nav-menu-popup"
-                    className="flex flex-col h-full bg-[rgba(3,7,18,0.5)] rounded-rounded justify-between p-6"
+                    className="flex h-full flex-col justify-between overflow-y-auto rounded-rounded bg-[#171a14]/95 p-5 shadow-xl sm:p-6"
                   >
                     <div className="flex justify-end" id="xmark">
-                      <button data-testid="close-menu-button" onClick={close}>
+                      <button
+                        type="button"
+                        aria-label="Cerrar menú"
+                        className="flex min-h-11 min-w-11 items-center justify-center"
+                        data-testid="close-menu-button"
+                        onClick={close}
+                      >
                         <XMark />
                       </button>
                     </div>

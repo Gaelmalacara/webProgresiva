@@ -107,7 +107,7 @@ async function getCountryCode(
  * Middleware to handle region selection and onboarding status.
  */
 export async function middleware(request: NextRequest) {
-  if (request.nextUrl.pathname.includes(".")) {
+  if (/\.[^/]+$/.test(request.nextUrl.pathname)) {
     return NextResponse.next()
   }
 
@@ -121,6 +121,24 @@ export async function middleware(request: NextRequest) {
   const country = countryCode || DEFAULT_REGION
   const firstPathSegment = request.nextUrl.pathname.split("/")[1]?.toLowerCase()
   const urlHasCountry = firstPathSegment === country.toLowerCase()
+
+  if (urlHasCountry) {
+    const localizedSegments = request.nextUrl.pathname
+      .split("/")
+      .filter(Boolean)
+      .slice(1)
+    const isAllowedPage =
+      localizedSegments.length === 0 ||
+      (localizedSegments.length === 1 &&
+        ["arte", "verify-account"].includes(
+          localizedSegments[0].toLowerCase()
+        )) ||
+      localizedSegments[0]?.toLowerCase() === "account"
+
+    if (!isAllowedPage) {
+      return new NextResponse("Not Found", { status: 404 })
+    }
+  }
 
   if (urlHasCountry) {
     if (!cacheIdCookie) {
