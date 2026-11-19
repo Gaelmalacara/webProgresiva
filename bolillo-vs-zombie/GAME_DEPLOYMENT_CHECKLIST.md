@@ -1,6 +1,12 @@
 # Checklist de despliegue de Game
 
-Procedimiento para una ventana aprobada de publicación. La fase 4 usa exclusivamente PostgreSQL local. `Migration20261112200320` está registrada en `127.0.0.1:55432/bolillo_game_phase15_test`. En la última revisión autorizada de Supabase, la migración y las cuatro tablas faltaban. Confirma de nuevo el estado durante la ventana de publicación.
+Procedimiento para una ventana aprobada de publicación. `Migration20261112200320` está registrada en `127.0.0.1:55432/bolillo_game_phase15_test`. En la auditoría de solo lectura del 18 de noviembre de 2026, faltaban la migración y las cuatro tablas en la conexión Supabase configurada. Confirma de nuevo el estado y el destino efectivo durante la ventana de publicación.
+
+## Validación de la revisión candidata
+
+- `demo/develop` en `684250e` contiene Game y diverge de `demo/main` en `098e1bb`. Si Railway sigue `demo/main`, integra Game en esa rama conservando la corrección de arranque de `V2.0`. Verifica el repositorio, la rama y el SHA desplegado en el apartado **Source** del servicio. [Ramas de despliegue en Railway](https://docs.railway.com/deployments/github-autodeploys)
+- **Bloqueo de arranque en `684250e`.** El build incluye Game, pero `npm run start --workspace=@dtc/backend` falló con `ENOENT`. El script inicia Medusa desde `apps/backend/.medusa/server`, y la ruta del icono en el archivo de configuración compilado apunta a `.medusa/storefront/src/app/icon.png`. Conserva la resolución del recurso que usa la rama desplegable y valida `GET /health` con el artefacto final antes de ejecutar migraciones.
+- Usa `/bolillo-vs-zombie` como raíz de trabajo para que npm encuentre el lockfile y los workspaces. `apps/backend/railway.json` declara build y start, y el pre-deploy efectivo debe comprobarse en el servicio. Si este servicio depende de `railway.json`, verifica los comandos efectivos antes del retiro de Config as Code anunciado para el 1 de diciembre de 2026. [Monorepos en Railway](https://docs.railway.com/deployments/monorepo) · [Config as Code en Railway](https://docs.railway.com/config-as-code)
 
 ## Antes de publicar
 
@@ -20,14 +26,14 @@ Procedimiento para una ventana aprobada de publicación. La fase 4 usa exclusiva
    COMMIT;
    ```
 
-3. **Revisa todas las migraciones pendientes.** Compara los nombres de la versión exacta de Medusa y de los módulos habilitados del artefacto aprobado con el registro `public.mikro_orm_migrations` si el esquema confirmado es `public`. Revisa también el pre-deploy efectivo del servicio. La comparación anterior, hecha con la configuración de desarrollo, encontró únicamente `Migration20261112200320` pendiente. Si aparecen migraciones inesperadas, tablas parciales o incoherencias en el registro, detén el cambio y revisa el estado.
-4. **Aplica la migración de Game tras la autorización.** Ejecuta una sola vez desde `apps/backend`, con el código aprobado y el entorno de producción verificado:
+3. **Revisa todas las migraciones pendientes.** Compara los nombres de Medusa y los módulos habilitados en el artefacto aprobado con `public.mikro_orm_migrations` si el esquema confirmado es `public`. En la auditoría, las dos migraciones de Analytics y las del motor de workflows Redis de Medusa 2.21.2 estaban registradas. La comparación con el registro local y los módulos de producción del repositorio identificó solo `Migration20261112200320` pendiente. Si aparecen migraciones inesperadas, tablas parciales o incoherencias en el registro, detén el cambio.
+4. **Aplica la migración de Game tras la autorización.** Desde la raíz del workspace, con el código aprobado y el entorno de producción confirmado, usa este comando como pre-deploy o ejecútalo desde el contexto de despliegue aprobado:
 
    ```sh
-   npm exec -- medusa db:migrate --skip-links --skip-scripts --skip-search
+   npm run migrate --workspace=@dtc/backend -- --skip-links --skip-scripts --skip-search
    ```
 
-   El comando aplica las migraciones de esquema pendientes de todos los módulos habilitados. Las opciones omiten sincronización de enlaces, scripts de datos e índices de búsqueda. Si se usa el pre-deploy de Railway para este paso, revisa su comando efectivo y acuerda un único responsable. El comando genérico `npm run migrate --workspace=@dtc/backend` incluye las etapas omitidas arriba. [Pre-deploy de Railway](https://docs.railway.com/deployments/pre-deploy-command)
+   El comando aplica las migraciones de esquema pendientes de todos los módulos habilitados. Las opciones omiten sincronización de enlaces, scripts de datos e índices de búsqueda. Acuerda una sola vía de ejecución. El `up()` de Game crea cuatro tablas, índices y tres claves foráneas internas. También intenta retirar seis restricciones únicas antiguas en esas mismas tablas. Si las cuatro faltan, esas operaciones se omiten. En un esquema parcial, los índices o claves foráneas pueden fallar o la migración puede alterar restricciones existentes. [Pre-deploy de Railway](https://docs.railway.com/deployments/pre-deploy-command)
 
 5. **Verifica las cuatro tablas.** Repite la consulta del paso 2. En el esquema acordado deben aparecer `game_character`, `player_character`, `game_run` y `game_player_profile`. Confirma la fila:
 
@@ -49,12 +55,12 @@ Procedimiento para una ventana aprobada de publicación. La fase 4 usa exclusiva
    ```
 
 7. **Configura variantes comprables.** Usa el módulo Game desde una operación interna aprobada para guardar el ID de la variante en `product_variant_id`. Confirma que la variante existe en Medusa, tiene precio en la moneda de prueba y se vende en el canal y región correctos. Usa una variante distinta por personaje y activa los personajes destinados a la venta. Configura la clave publicable del canal y emplea un proveedor sandbox para la prueba de checkout.
-8. **Verifica el Event Bus y los subscribers.** En producción, `medusa-config.ts` selecciona `@medusajs/medusa/event-bus-redis` con `REDIS_URL`. El prestart exige esa variable y `NODE_ENV=production`. Confirma acceso al Redis previsto desde Railway y que el proceso que consume eventos use el mismo Redis y el mismo código que el backend. El modo `shared` permite que un único backend atienda HTTP y procese eventos. Si el servicio efectivo es `server` sin consumidor, el subscriber queda sin procesar. La prueba local utilizó el Event Bus en memoria. [Redis Event Module](https://docs.medusajs.com/resources/infrastructure-modules/event/redis) · [Modos de worker de Medusa](https://docs.medusajs.com/learn/production/worker-mode)
+8. **Verifica el Event Bus y los subscribers.** En producción, `medusa-config.ts` registra Event Bus, motor de workflows, caché y locking con el mismo `REDIS_URL`. Confirma conectividad al Redis existente. Medusa 2.21.2 usa `shared` por defecto cuando `MEDUSA_WORKER_MODE` está ausente. Con `MEDUSA_WORKER_MODE=shared`, el mismo backend atiende HTTP y consume eventos. Si el modo efectivo es `server` y falta un consumidor, el subscriber queda sin procesar. La prueba local utilizó el Event Bus en memoria. [Redis Event Module](https://docs.medusajs.com/resources/infrastructure-modules/event/redis) · [Modos de worker de Medusa](https://docs.medusajs.com/learn/production/worker-mode)
 
 ## Publicación y comprobaciones
 
 9. **Publica la revisión aprobada en Railway.** Confirma que la rama incluya el subscriber, workflow y migración. El backend del repositorio usa `npm run build --workspace=@dtc/backend` y `npm run start --workspace=@dtc/backend`. Verifica `PORT`, `NODE_ENV=production`, `DATABASE_URL`, `REDIS_URL`, los secretos JWT/cookie y los orígenes HTTPS `STORE_CORS`, `ADMIN_CORS` y `AUTH_CORS` en el entorno efectivo.
-10. **Ejecuta las pruebas posteriores.** Comprueba `GET /health`, login y catálogo autenticado. Verifica el personaje inicial, una partida nueva y su repetición. Con una cuenta sandbox, completa el checkout de una variante asociada, confirma la captura, revisa los logs del consumidor de `payment.captured` y `order.placed`, y comprueba el `order_id` del desbloqueo y el catálogo del comprador. Confirma que otra cuenta conserva bloqueado ese personaje. Repite con un producto normal y una orden sin captura completa. Registra evidencias sin credenciales ni datos de clientes.
+10. **Ejecuta las pruebas posteriores.** Comprueba `GET /health`, el catálogo de la tienda y la lectura de Analytics. Verifica el login, el catálogo Game autenticado, el personaje inicial, una partida nueva y su repetición. Con una cuenta sandbox, completa el checkout de una variante asociada, confirma la captura, revisa los logs del consumidor de `payment.captured` y `order.placed`, y comprueba el `order_id` del desbloqueo y el catálogo del comprador. Confirma que otra cuenta conserva bloqueado ese personaje. Repite con un producto normal y una orden sin captura completa. Registra evidencias sin credenciales ni datos de clientes.
 
 Si falla la publicación, detén las pruebas de compras y revisa la versión, el destino y los logs. Coordina el retorno a una versión compatible del backend y conserva los datos de Game. El método `down()` de la migración elimina las cuatro tablas y sus datos.
 
