@@ -140,5 +140,8 @@ module.exports = defineConfig({
     {
       resolve: "./src/modules/analytics",
     },
+    {
+      resolve: "./src/modules/game",
+    },
   ],
 });
