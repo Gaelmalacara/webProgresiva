@@ -1,0 +1,404 @@
+{
+  "info": {
+    "name": "Bolillo vs Zombie · Game API",
+    "description": "Configura un entorno local de Postman con base_url (http://127.0.0.1:9000), publishable_key, customer_email y customer_password (solo valor local), customer_token y run_id vacíos. Para una cuenta nueva, ejecuta los pasos 1 y 2. Para cuentas existentes, comienza en el paso 3. Inicia sesión antes de las rutas Game. Conserva run_id para repetir la partida y vacíalo al comenzar otra. character_code empieza con el personaje de ejemplo y puede tener otro valor en el entorno.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:9000"
+    },
+    {
+      "key": "publishable_key",
+      "value": ""
+    },
+    {
+      "key": "customer_email",
+      "value": ""
+    },
+    {
+      "key": "customer_password",
+      "value": ""
+    },
+    {
+      "key": "customer_token",
+      "value": ""
+    },
+    {
+      "key": "registration_token",
+      "value": ""
+    },
+    {
+      "key": "run_id",
+      "value": ""
+    },
+    {
+      "key": "character_code",
+      "value": "example-free-character"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Registrar identidad de cliente",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.variables.set('credentials_json', JSON.stringify({ email: pm.variables.get('customer_email'), password: pm.variables.get('customer_password') }));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "if (pm.response.code === 200) {",
+              "  pm.expect(pm.response.json().token).to.be.a(\"string\");",
+              "  pm.environment.set(\"registration_token\", pm.response.json().token);",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{{credentials_json}}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/auth/customer/emailpass/register"
+      }
+    },
+    {
+      "name": "2. Completar alta del cliente",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Contrato de respuesta\", () => { if (pm.response.code >= 400) throw new Error(\"Respuesta inesperada\"); pm.expect(pm.response.json().customer.id).to.be.a(\"string\"); });",
+              "if (pm.response.code === 200) pm.environment.unset(\"registration_token\");"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "x-publishable-api-key",
+            "value": "{{publishable_key}}"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{registration_token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{customer_email}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/store/customers"
+      }
+    },
+    {
+      "name": "3. Iniciar sesión",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.variables.set('credentials_json', JSON.stringify({ email: pm.variables.get('customer_email'), password: pm.variables.get('customer_password') }));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "if (pm.response.code === 200) {",
+              "  pm.expect(pm.response.json().token).to.be.a(\"string\");",
+              "  pm.environment.set(\"customer_token\", pm.response.json().token);",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{{credentials_json}}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/auth/customer/emailpass"
+      }
+    },
+    {
+      "name": "4. Consultar perfil",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Contrato de respuesta\", () => { if (pm.response.code >= 400) throw new Error(\"Respuesta inesperada\"); pm.expect(pm.response.json().total_runs).to.be.a(\"number\"); pm.expect(pm.response.json().owned_characters).to.be.an(\"array\"); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "x-publishable-api-key",
+            "value": "{{publishable_key}}"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{customer_token}}"
+          }
+        ],
+        "url": "{{base_url}}/store/game/profile"
+      }
+    },
+    {
+      "name": "5. Consultar personajes",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Contrato de respuesta\", () => { if (pm.response.code >= 400) throw new Error(\"Respuesta inesperada\"); pm.expect(pm.response.json().characters).to.be.an(\"array\"); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "x-publishable-api-key",
+            "value": "{{publishable_key}}"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{customer_token}}"
+          }
+        ],
+        "url": "{{base_url}}/store/game/characters"
+      }
+    },
+    {
+      "name": "6. Registrar partida",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!pm.environment.get(\"run_id\")) {",
+              "  pm.environment.set(\"run_id\", pm.variables.replaceIn(\"{{$guid}}\"));",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"Contrato de respuesta\", () => { if (pm.response.code >= 400) throw new Error(\"Respuesta inesperada\"); pm.expect(pm.response.json().created).to.eql(true); pm.expect(pm.response.json().run.run_id).to.eql(pm.environment.get(\"run_id\").toLowerCase()); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "x-publishable-api-key",
+            "value": "{{publishable_key}}"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{customer_token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"run_id\": \"{{run_id}}\",\n  \"character_code\": \"{{character_code}}\",\n  \"zombies_killed\": 24,\n  \"duration_seconds\": 318\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/store/game/runs",
+        "description": "Con run_id vacío se genera un UUID. Si el envío falla, conserva el UUID y el mismo cuerpo para reintentar. Esta prueba espera 201 para una partida nueva."
+      }
+    },
+    {
+      "name": "7. Repetir la misma partida",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Contrato de respuesta\", () => { if (pm.response.code >= 400) throw new Error(\"Respuesta inesperada\"); pm.expect(pm.response.json().created).to.eql(false); pm.expect(pm.response.json().run.run_id).to.eql(pm.environment.get(\"run_id\").toLowerCase()); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "x-publishable-api-key",
+            "value": "{{publishable_key}}"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{customer_token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"run_id\": \"{{run_id}}\",\n  \"character_code\": \"{{character_code}}\",\n  \"zombies_killed\": 24,\n  \"duration_seconds\": 318\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/store/game/runs",
+        "description": "Ejecuta después de una respuesta 201 del paso 6, manteniendo run_id y character_code."
+      }
+    },
+    {
+      "name": "8. Equipar personaje",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Contrato de respuesta\", () => { if (pm.response.code >= 400) throw new Error(\"Respuesta inesperada\"); pm.expect(pm.response.json().equipped_character).to.eql(pm.variables.get(\"character_code\")); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "x-publishable-api-key",
+            "value": "{{publishable_key}}"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{customer_token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"character_code\": \"{{character_code}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/store/game/characters/equip"
+      }
+    },
+    {
+      "name": "9. Rechazar JWT inválido",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "x-publishable-api-key",
+            "value": "{{publishable_key}}"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer jwt-invalido-para-pruebas"
+          }
+        ],
+        "url": "{{base_url}}/store/game/profile",
+        "description": "Conserva una clave publicable válida para aislar el rechazo del JWT."
+      }
+    }
+  ]
+}

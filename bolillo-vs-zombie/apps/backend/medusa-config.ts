@@ -6,14 +6,13 @@ loadEnv(process.env.NODE_ENV || "development", process.cwd());
 
 const isProduction = process.env.NODE_ENV === "production";
 const redisUrl = process.env.REDIS_URL;
-
 const iconCandidates = [
-  resolve(process.cwd(), "src/assets/icon.png"),
-  resolve(process.cwd(), "../../src/assets/icon.png"),
-  resolve(__dirname, "../src/assets/icon.png"),
+  resolve(__dirname, "src/assets/icon.png"),
+  resolve(__dirname, "../../src/assets/icon.png"),
   resolve(__dirname, "../storefront/src/app/icon.png"),
+  resolve(__dirname, "../../../storefront/src/app/icon.png"),
 ];
-const iconPath = iconCandidates.find((p) => existsSync(p));
+const iconPath = iconCandidates.find((path) => existsSync(path));
 const obsidianIcon = iconPath ? readFileSync(iconPath).toString("base64") : "";
 
 if (isProduction && !redisUrl) {
@@ -145,6 +144,9 @@ module.exports = defineConfig({
     ...productionRedisModules,
     {
       resolve: "./src/modules/analytics",
+    },
+    {
+      resolve: "./src/modules/game",
     },
   ],
 });
