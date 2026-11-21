@@ -27,20 +27,22 @@ Procedimiento para una ventana aprobada de publicación. `Migration2026111220032
    ```
 
 3. **Revisa todas las migraciones pendientes.** Compara los nombres de Medusa y los módulos habilitados en el artefacto aprobado con `public.mikro_orm_migrations` si el esquema confirmado es `public`. En la auditoría, las dos migraciones de Analytics y las del motor de workflows Redis de Medusa 2.21.2 estaban registradas. La comparación con el registro local y los módulos de producción del repositorio identificó solo `Migration20261112200320` pendiente. Si aparecen migraciones inesperadas, tablas parciales o incoherencias en el registro, detén el cambio.
-4. **Aplica la migración de Game tras la autorización.** Desde la raíz del workspace, con el código aprobado y el entorno de producción confirmado, usa este comando como pre-deploy o ejecútalo desde el contexto de despliegue aprobado:
+4. **Aplica ambas migraciones de Game tras la autorización.** El plan para una base sin Game incluye `Migration20261112200320` y, a continuación, `Migration20261119000000`. Esta última habilita RLS sin políticas públicas ni `FORCE ROW LEVEL SECURITY` y revoca los permisos de tabla de `PUBLIC`, `anon`, `authenticated` y `service_role` sobre las cuatro tablas. El propietario conserva acceso y los privilegios por defecto de `public` se mantienen. Confirma que Medusa utiliza el rol propietario o un rol con los permisos de tabla necesarios y capacidad de pasar RLS. Desde la raíz del workspace, con ambas migraciones en el artefacto aprobado y el entorno confirmado, usa este comando como pre-deploy o desde el contexto de despliegue aprobado:
 
    ```sh
    npm run migrate --workspace=@dtc/backend -- --skip-links --skip-scripts --skip-search
    ```
 
-   El comando aplica las migraciones de esquema pendientes de todos los módulos habilitados. Las opciones omiten sincronización de enlaces, scripts de datos e índices de búsqueda. Acuerda una sola vía de ejecución. El `up()` de Game crea cuatro tablas, índices y tres claves foráneas internas. También intenta retirar seis restricciones únicas antiguas en esas mismas tablas. Si las cuatro faltan, esas operaciones se omiten. En un esquema parcial, los índices o claves foráneas pueden fallar o la migración puede alterar restricciones existentes. [Pre-deploy de Railway](https://docs.railway.com/deployments/pre-deploy-command)
+   Medusa 2.21.2 ejecuta las migraciones pendientes del mismo módulo Game en una transacción de MikroORM. Mantén ambas en la misma ejecución para que PostgreSQL publique las tablas con la protección aplicada. Si falla la protección, la transacción del módulo se revierte. El comando procesa también otros módulos habilitados si tienen migraciones pendientes. Las opciones omiten enlaces, scripts de datos e índices de búsqueda. Evita el flag Medusa `--all-or-nothing`, que intenta ejecutar migraciones `down()` de otros módulos ante fallos. El `up()` inicial intenta retirar seis restricciones únicas antiguas solo en las tablas Game. Si las cuatro faltan, esas operaciones se omiten. [Pre-deploy de Railway](https://docs.railway.com/deployments/pre-deploy-command)
 
 5. **Verifica las cuatro tablas.** Repite la consulta del paso 2. En el esquema acordado deben aparecer `game_character`, `player_character`, `game_run` y `game_player_profile`. Confirma la fila:
 
    ```sql
    SELECT name FROM public.mikro_orm_migrations
-   WHERE name = 'Migration20261112200320';
+   WHERE name IN ('Migration20261112200320', 'Migration20261119000000');
    ```
+
+   Confirma RLS habilitado en las cuatro tablas y ausencia de permisos efectivos de lectura o escritura, incluso a nivel de columna, para los tres roles de la Data API. En Supabase, revisa **Integrations → Data API** para confirmar si está habilitada y cuáles son los esquemas expuestos. Si está habilitada, verifica el rechazo con credenciales apropiadas en un entorno controlado. La prueba PostgreSQL local no valida el gateway de producción. [Seguridad de la Data API](https://supabase.com/docs/guides/api/securing-your-api)
 
 6. **Inicializa el personaje gratuito si falta.** Comprueba que haya exactamente un personaje activo, predeterminado y sin variante. Si no hay predeterminado y el equipo aprueba el personaje de ejemplo, ejecuta desde `apps/backend` el seed dedicado y vuelve a consultar. Si ya existe un predeterminado inactivo o un código de ejemplo con datos distintos, revisa esos registros antes de continuar. El seed omite un código de ejemplo existente y se detiene si encuentra otro personaje predeterminado.
 
