@@ -26,12 +26,12 @@ export default async function OrderCompletedTemplate({
       <div className="content-container flex flex-col justify-center items-center gap-y-10 max-w-4xl h-full w-full">
         {isOnboarding && <OnboardingCta orderId={order.id} />}
         <div
-          className="flex flex-col gap-4 max-w-4xl h-full bg-[#171a14] border border-[#34372e] text-[#f2f1e9] w-full py-10 px-6 sm:px-10"
+          className="flex flex-col gap-4 max-w-4xl h-full bg-store-surface border border-store-line text-store-text w-full py-10 px-6 sm:px-10"
           data-testid="order-complete-container"
         >
           <Heading
             level="h1"
-            className="flex flex-col gap-y-3 text-[#f2f1e9] text-3xl mb-4"
+            className="flex flex-col gap-y-3 text-store-text text-3xl mb-4"
           >
             <span>¡Gracias por tu compra!</span>
             <span>Tu pedido se realizó correctamente.</span>

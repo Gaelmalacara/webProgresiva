@@ -7,12 +7,14 @@ import { listOrders } from "@lib/data/orders"
 
 export const metadata: Metadata = {
   title: "Mi cuenta",
-  description: "Consulta el resumen de tu cuenta y tus compras recientes.",
+  description: "Consulta tus estadísticas de juego, personajes y compras recientes.",
 }
 
 export default async function OverviewTemplate() {
-  const customer = await retrieveCustomer().catch(() => null)
-  const orders = (await listOrders().catch(() => null)) || null
+  const [customer, orders] = await Promise.all([
+    retrieveCustomer().catch(() => null),
+    listOrders().catch(() => null),
+  ])
 
   if (!customer) {
     notFound()

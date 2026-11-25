@@ -16,16 +16,16 @@ const Register = ({ setCurrentView }: Props) => {
 
   return (
     <div
-      className="max-w-sm flex flex-col items-center [&_button[type=button]]:!text-[#a5a69f]"
+      className="max-w-sm flex flex-col items-center [&_button[type=button]]:!text-store-muted"
       data-testid="register-page"
     >
       <h1 className="text-large-semi uppercase mb-6">Crea tu cuenta</h1>
-      <p className="text-center text-base-regular text-[#a5a69f] mb-4">
+      <p className="text-center text-base-regular text-store-muted mb-4">
         Regístrate en Bolillo vs Zombie y mantente al tanto de tus compras.
       </p>
       {message?.state === "verification_required" && (
         <div
-          className="w-full mb-4 text-center text-base-regular text-[#f2f1e9] bg-[#0c0e0b] border border-[#515743] p-4"
+          className="w-full mb-4 text-center text-base-regular text-store-text bg-store-bg border border-store-field-line p-4"
           data-testid="register-verification-message"
         >
           Enviamos un enlace de verificación a <strong>{message.email}</strong>.
@@ -40,8 +40,8 @@ const Register = ({ setCurrentView }: Props) => {
             required
             autoComplete="given-name"
             data-testid="first-name-input"
-            className="!bg-[#0c0e0b] !text-[#f2f1e9] !border-[#515743] hover:!bg-[#171a14]"
-            labelClassName="!text-[#a5a69f]"
+            className="!bg-store-bg !text-store-text !border-store-field-line hover:!bg-store-surface"
+            labelClassName="!text-store-muted"
           />
           <Input
             label="Apellidos"
@@ -49,8 +49,8 @@ const Register = ({ setCurrentView }: Props) => {
             required
             autoComplete="family-name"
             data-testid="last-name-input"
-            className="!bg-[#0c0e0b] !text-[#f2f1e9] !border-[#515743] hover:!bg-[#171a14]"
-            labelClassName="!text-[#a5a69f]"
+            className="!bg-store-bg !text-store-text !border-store-field-line hover:!bg-store-surface"
+            labelClassName="!text-store-muted"
           />
           <Input
             label="Correo electrónico"
@@ -59,8 +59,8 @@ const Register = ({ setCurrentView }: Props) => {
             type="email"
             autoComplete="email"
             data-testid="email-input"
-            className="!bg-[#0c0e0b] !text-[#f2f1e9] !border-[#515743] hover:!bg-[#171a14]"
-            labelClassName="!text-[#a5a69f]"
+            className="!bg-store-bg !text-store-text !border-store-field-line hover:!bg-store-surface"
+            labelClassName="!text-store-muted"
           />
           <Input
             label="Teléfono"
@@ -68,8 +68,8 @@ const Register = ({ setCurrentView }: Props) => {
             type="tel"
             autoComplete="tel"
             data-testid="phone-input"
-            className="!bg-[#0c0e0b] !text-[#f2f1e9] !border-[#515743] hover:!bg-[#171a14]"
-            labelClassName="!text-[#a5a69f]"
+            className="!bg-store-bg !text-store-text !border-store-field-line hover:!bg-store-surface"
+            labelClassName="!text-store-muted"
           />
           <Input
             label="Contraseña"
@@ -78,8 +78,8 @@ const Register = ({ setCurrentView }: Props) => {
             type="password"
             autoComplete="new-password"
             data-testid="password-input"
-            className="!bg-[#0c0e0b] !text-[#f2f1e9] !border-[#515743] hover:!bg-[#171a14]"
-            labelClassName="!text-[#a5a69f]"
+            className="!bg-store-bg !text-store-text !border-store-field-line hover:!bg-store-surface"
+            labelClassName="!text-store-muted"
           />
         </div>
         <ErrorMessage
@@ -90,11 +90,11 @@ const Register = ({ setCurrentView }: Props) => {
           Crear cuenta
         </SubmitButton>
       </form>
-      <span className="text-center text-[#a5a69f] text-small-regular mt-6">
+      <span className="text-center text-store-muted text-small-regular mt-6">
         ¿Ya tienes una cuenta?{" "}
         <button
           onClick={() => setCurrentView(LOGIN_VIEW.SIGN_IN)}
-          className="underline text-[#b4bd8c] hover:text-[#bdc8a0]"
+          className="underline text-store-accent hover:text-store-accent-hover"
         >
           Inicia sesión
         </button>

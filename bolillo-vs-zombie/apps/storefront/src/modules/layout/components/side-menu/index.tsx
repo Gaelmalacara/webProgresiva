@@ -8,6 +8,7 @@ import { clx } from "@modules/common/components/ui"
 import { Fragment } from "react"
 import LanguageSelect from "../language-select"
 import { Locale } from "@lib/data/locales"
+import ThemeSelector from "../theme-selector"
 
 
 const SideMenuItems = {
@@ -36,9 +37,9 @@ const SideMenu = ({ locales, currentLocale }: SideMenuProps) => {
               <div className="relative flex h-full">
                 <Popover.Button
                   data-testid="nav-menu-button"
-                  className="relative flex h-full min-h-11 items-center py-2 pr-1 transition-colors duration-200 hover:text-[#a8b38a] focus:outline-none"
+                  className="relative flex h-full min-h-11 items-center py-2 pr-1 transition-colors duration-200 hover:text-store-accent focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-store-accent"
                 >
-                  Menu
+                  Menú
                 </Popover.Button>
               </div>
 
@@ -63,7 +64,7 @@ const SideMenu = ({ locales, currentLocale }: SideMenuProps) => {
                 <PopoverPanel className="absolute inset-x-0 z-[51] m-2 flex h-[calc(100dvh-1rem)] max-h-[calc(100dvh-1rem)] w-[calc(100vw-2rem)] flex-col pr-4 text-sm text-ui-fg-on-color backdrop-blur-2xl sm:inset-x-auto sm:left-0 sm:w-1/3 sm:min-w-min sm:pr-0 2xl:w-1/4">
                   <div
                     data-testid="nav-menu-popup"
-                    className="flex h-full flex-col justify-between overflow-y-auto rounded-rounded bg-[#171a14]/95 p-5 shadow-xl sm:p-6"
+                    className="flex h-full flex-col justify-between overflow-y-auto rounded-rounded bg-store-surface/95 p-5 shadow-xl sm:p-6"
                   >
                     <div className="flex justify-end" id="xmark">
                       <button
@@ -98,6 +99,10 @@ const SideMenu = ({ locales, currentLocale }: SideMenuProps) => {
                       })}
                     </ul>
                     <div className="flex flex-col gap-y-6">
+                      <div className="small:hidden">
+                        <p className="mb-2 text-sm font-semibold">Tema de color</p>
+                        <ThemeSelector />
+                      </div>
                       {!!locales?.length && (
                         <div
                           className="flex justify-between"

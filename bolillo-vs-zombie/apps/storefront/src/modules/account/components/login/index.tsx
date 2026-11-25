@@ -14,16 +14,16 @@ const Login = ({ setCurrentView }: Props) => {
 
   return (
     <div
-      className="max-w-sm w-full flex flex-col items-center [&_button[type=button]]:!text-[#a5a69f]"
+      className="max-w-sm w-full flex flex-col items-center [&_button[type=button]]:!text-store-muted"
       data-testid="login-page"
     >
       <h1 className="text-large-semi uppercase mb-6">¡Qué bueno verte!</h1>
-      <p className="text-center text-base-regular text-[#a5a69f] mb-8">
+      <p className="text-center text-base-regular text-store-muted mb-8">
         Inicia sesión para continuar.
       </p>
       {message?.state === "verification_required" && (
         <div
-          className="w-full mb-6 text-center text-base-regular text-[#f2f1e9] bg-[#0c0e0b] border border-[#515743] p-4"
+          className="w-full mb-6 text-center text-base-regular text-store-text bg-store-bg border border-store-field-line p-4"
           data-testid="login-verification-message"
         >
           Enviamos un enlace de verificación a <strong>{message.email}</strong>.
@@ -40,8 +40,8 @@ const Login = ({ setCurrentView }: Props) => {
             autoComplete="email"
             required
             data-testid="email-input"
-            className="!bg-[#0c0e0b] !text-[#f2f1e9] !border-[#515743] hover:!bg-[#171a14]"
-            labelClassName="!text-[#a5a69f]"
+            className="!bg-store-bg !text-store-text !border-store-field-line hover:!bg-store-surface"
+            labelClassName="!text-store-muted"
           />
           <Input
             label="Contraseña"
@@ -50,8 +50,8 @@ const Login = ({ setCurrentView }: Props) => {
             autoComplete="current-password"
             required
             data-testid="password-input"
-            className="!bg-[#0c0e0b] !text-[#f2f1e9] !border-[#515743] hover:!bg-[#171a14]"
-            labelClassName="!text-[#a5a69f]"
+            className="!bg-store-bg !text-store-text !border-store-field-line hover:!bg-store-surface"
+            labelClassName="!text-store-muted"
           />
         </div>
         <ErrorMessage
@@ -62,11 +62,11 @@ const Login = ({ setCurrentView }: Props) => {
           Iniciar sesión
         </SubmitButton>
       </form>
-      <span className="text-center text-[#a5a69f] text-small-regular mt-6">
+      <span className="text-center text-store-muted text-small-regular mt-6">
         ¿Aún no tienes cuenta?{" "}
         <button
           onClick={() => setCurrentView(LOGIN_VIEW.REGISTER)}
-          className="underline text-[#b4bd8c] hover:text-[#bdc8a0]"
+          className="underline text-store-accent hover:text-store-accent-hover"
           data-testid="register-button"
         >
           Regístrate

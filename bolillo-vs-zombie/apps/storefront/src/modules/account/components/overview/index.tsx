@@ -4,6 +4,8 @@ import ChevronDown from "@modules/common/icons/chevron-down"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import { convertToLocale } from "@lib/util/money"
 import { HttpTypes } from "@medusajs/types"
+import { Suspense } from "react"
+import GameDashboard from "./game-dashboard"
 
 type OverviewProps = {
   customer: HttpTypes.StoreCustomer | null
@@ -13,23 +15,20 @@ type OverviewProps = {
 const Overview = ({ customer, orders }: OverviewProps) => {
   return (
     <div data-testid="overview-page-wrapper">
-      <div className="hidden small:block">
-        <div className="text-xl-semi flex justify-between items-center mb-4">
-          <span data-testid="welcome-message" data-value={customer?.first_name}>
-            Hola, {customer?.first_name}
-          </span>
-          <span className="text-small-regular text-[#a5a69f]">
-            Sesión iniciada como:{" "}
-            <span
-              className="font-semibold"
-              data-testid="customer-email"
-              data-value={customer?.email}
-            >
-              {customer?.email}
-            </span>
-          </span>
-        </div>
-        <div className="flex flex-col py-8 border-t border-[#34372e]">
+      <div className="mb-6">
+        <h1 className="text-2xl font-black uppercase tracking-tight sm:text-3xl">Resumen del jugador</h1>
+        <p className="mt-2 break-words text-sm text-store-muted" data-testid="welcome-message" data-value={customer?.first_name}>
+          Hola, {customer?.first_name || "jugador"}.
+        </p>
+        <p className="text-sm text-store-muted [overflow-wrap:anywhere]" data-testid="customer-email" data-value={customer?.email}>
+          {customer?.email}
+        </p>
+      </div>
+      <Suspense fallback={<p role="status" className="border border-store-line p-4 text-store-muted">Cargando estadísticas del juego…</p>}>
+        <GameDashboard />
+      </Suspense>
+      <div className="mt-8 hidden small:block">
+        <div className="flex flex-col py-8 border-t border-store-line">
           <div className="flex flex-col gap-y-4 h-full col-span-1 row-span-2 flex-1">
             <div className="flex items-start gap-x-16 mb-6">
               <div className="flex flex-col gap-y-4">
@@ -42,7 +41,7 @@ const Overview = ({ customer, orders }: OverviewProps) => {
                   >
                     {getProfileCompletion(customer)}%
                   </span>
-                  <span className="uppercase text-base-regular text-[#a5a69f]">
+                  <span className="uppercase text-base-regular text-store-muted">
                     Completo
                   </span>
                 </div>
@@ -69,7 +68,7 @@ const Overview = ({ customer, orders }: OverviewProps) => {
                         <LocalizedClientLink
                           href={`/account/orders/details/${order.id}`}
                         >
-                          <Container className="!bg-[#0c0e0b] !border-[#34372e] flex justify-between items-center p-4">
+                          <Container className="!bg-store-bg !border-store-line flex justify-between items-center p-4">
                             <div className="grid grid-cols-3 grid-rows-2 text-small-regular gap-x-4 flex-1">
                               <span className="font-semibold">Fecha</span>
                               <span className="font-semibold">Compra</span>

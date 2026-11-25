@@ -40,14 +40,14 @@ const VerifyAccount = () => {
       <h1 className="text-large-semi uppercase">Verificación de correo</h1>
 
       {state === "verifying" && (
-        <p className="text-base-regular text-[#f2f1e9]">
+        <p className="text-base-regular text-store-text">
           Verificando tu correo electrónico...
         </p>
       )}
 
       {state === "success" && (
         <>
-          <p className="text-base-regular text-[#f2f1e9]">
+          <p className="text-base-regular text-store-text">
             Tu correo electrónico está verificado. Ya puedes iniciar sesión.
           </p>
           <LocalizedClientLink href="/account">
@@ -58,7 +58,7 @@ const VerifyAccount = () => {
 
       {state === "error" && (
         <>
-          <p className="text-base-regular text-[#f2f1e9]">
+          <p className="text-base-regular text-store-text">
             Este enlace de verificación no es válido o ha caducado. Inicia
             sesión para recibir un nuevo correo de verificación.
           </p>

@@ -3,7 +3,7 @@ import LocalizedClientLink from "@modules/common/components/localized-client-lin
 
 export default function Footer() {
   return (
-    <footer className="border-t border-[#34372e] bg-[#171a14] text-[#a5a69f]">
+    <footer className="border-t border-store-line bg-store-surface text-store-muted">
       <div className="content-container py-10 md:py-14">
 
         <div className="grid grid-cols-1 gap-10 md:grid-cols-3">
@@ -12,7 +12,7 @@ export default function Footer() {
           <div>
             <LocalizedClientLink
               href="/"
-              className="text-xl font-bold tracking-widest text-[#f2f1e9] hover:text-[#a8b38a] transition-colors"
+              className="text-xl font-bold tracking-widest text-store-text hover:text-store-accent transition-colors"
             >
               BOLILLO VS ZOMBIE
             </LocalizedClientLink>
@@ -32,11 +32,11 @@ export default function Footer() {
           
         {/* Sobre nosotros */}
         <div>
-          <h3 className="mb-4 text-xs font-bold uppercase tracking-widest text-[#b4bd8c]">
+          <h3 className="mb-4 text-xs font-bold uppercase tracking-widest text-store-accent">
             Sobre nosotros
           </h3>
 
-          <p className="mt-4 text-xs font-semibold uppercase tracking-widest text-[#777a70]">
+          <p className="mt-4 text-xs font-semibold uppercase tracking-widest text-store-subtle">
             Desarrollado por Obsidiana Interactive
           </p>
         </div>

@@ -13,7 +13,7 @@ const OrderOverview = ({ orders }: { orders: HttpTypes.StoreOrder[] }) => {
         {orders.map((o) => (
           <div
             key={o.id}
-            className="border-b border-[#34372e] pb-6 last:pb-0 last:border-none"
+            className="border-b border-store-line pb-6 last:pb-0 last:border-none"
           >
             <OrderCard order={o} />
           </div>
@@ -28,7 +28,7 @@ const OrderOverview = ({ orders }: { orders: HttpTypes.StoreOrder[] }) => {
       data-testid="no-orders-container"
     >
       <h2 className="text-large-semi">Todavía no hay compras</h2>
-      <p className="text-base-regular text-[#a5a69f]">
+      <p className="text-base-regular text-store-muted">
         Cuando compres artículos para el juego, aparecerán aquí.
       </p>
       <div className="mt-4">

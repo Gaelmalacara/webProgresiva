@@ -20,6 +20,11 @@ module.exports = {
         padding: "padding-top padding-right padding-bottom padding-left",
       },
       colors: {
+        store: Object.fromEntries(
+          ["bg", "surface", "panel", "hover", "line", "field-line", "accent", "accent-hover", "on-accent", "text", "muted", "subtle", "field", "error"].map(
+            (token) => [token, `rgb(var(--store-${token}) / <alpha-value>)`]
+          )
+        ),
         grey: {
           0: "#FFFFFF",
           5: "#F9FAFB",

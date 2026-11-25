@@ -43,8 +43,8 @@ const AccountInfo = ({
 
   return (
     <div className="text-small-regular" data-testid={dataTestid}>
-      <div className="flex items-end justify-between">
-        <div className="flex flex-col">
+      <div className="flex items-end justify-between gap-3">
+        <div className="flex min-w-0 flex-col [overflow-wrap:anywhere]">
           <span className="uppercase text-ui-fg-base">{label}</span>
           <div className="flex items-center flex-1 basis-0 justify-end gap-x-4">
             {typeof currentInfo === "string" ? (

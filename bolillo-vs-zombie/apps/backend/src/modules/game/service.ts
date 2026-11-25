@@ -158,6 +158,16 @@ class GameModuleService extends MedusaService({
 
   async getPlayerGameProfile(customerId: string) {
     const { profile } = await this.assignDefaultCharacter(customerId)
+    return this.readPlayerGameProfile(customerId, profile.equipped_character_id)
+  }
+
+  async readPlayerGameProfile(
+    customerId: string,
+    equippedCharacterId?: string | null
+  ) {
+    const equippedId = equippedCharacterId === undefined
+      ? (await this.findPlayerProfile(customerId))?.equipped_character_id
+      : equippedCharacterId
     const [runs, inventory] = await Promise.all([
       this.listGameRuns({ customer_id: customerId }, { take: null }),
       this.getPlayerInventory(customerId),
@@ -165,15 +175,13 @@ class GameModuleService extends MedusaService({
     const characterIds = [
       ...new Set([
         ...inventory.map((item) => item.character_id),
-        ...(profile.equipped_character_id
-          ? [profile.equipped_character_id]
-          : []),
+        ...(equippedId ? [equippedId] : []),
       ]),
     ]
-    const characters = await this.listGameCharacters(
+    const characters = characterIds.length ? await this.listGameCharacters(
       { id: characterIds },
       { take: null }
-    )
+    ) : []
     const codes = new Map(
       characters.map((character) => [character.id, character.code])
     )
@@ -191,8 +199,8 @@ class GameModuleService extends MedusaService({
         (sum, run) => sum + run.duration_seconds,
         0
       ),
-      equipped_character: profile.equipped_character_id
-        ? (codes.get(profile.equipped_character_id) ?? null)
+      equipped_character: equippedId
+        ? (codes.get(equippedId) ?? null)
         : null,
       owned_characters: inventory
         .map((item) => codes.get(item.character_id))

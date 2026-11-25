@@ -20,7 +20,7 @@ export default async function Orders() {
     <div className="w-full" data-testid="orders-page-wrapper">
       <div className="mb-8 flex flex-col gap-y-4">
         <h1 className="text-2xl-semi">Mis compras</h1>
-        <p className="text-base-regular text-[#a5a69f]">
+        <p className="text-base-regular text-store-muted">
           Aquí puedes consultar los artículos que has comprado para el juego.
         </p>
       </div>

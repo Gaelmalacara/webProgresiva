@@ -17,7 +17,7 @@ const LoginTemplate = ({ isRegisterView }: { isRegisterView: boolean }) => {
 
   return (
     <div className="w-full flex justify-center px-6 py-12">
-      <div className="w-full max-w-lg border border-[#34372e] bg-[#171a14] p-6 text-[#f2f1e9] sm:p-10">
+      <div className="w-full max-w-lg border border-store-line bg-store-surface p-6 text-store-text sm:p-10">
         {currentView === "sign-in" ? (
           <Login setCurrentView={setCurrentView} />
         ) : (

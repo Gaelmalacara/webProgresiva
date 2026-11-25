@@ -3,6 +3,7 @@
 import { registerForEarlyAccess } from "@lib/data/early-access"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import { useState, useTransition } from "react"
+import { createPortal } from "react-dom"
 
 type EarlyAccessButtonProps = {
   isAuthenticated: boolean
@@ -42,11 +43,11 @@ export default function EarlyAccessButton({
           onClick={handleRegister}
           disabled={isPending}
           data-analytics-event="early_access_cta_click"
-          className="group flex w-full max-w-lg items-center justify-between gap-3 bg-[#a8b38a] px-4 py-4 text-left text-xs font-black uppercase leading-5 tracking-wide text-[#10120e] transition hover:bg-[#bdc8a0] disabled:cursor-wait disabled:opacity-70 sm:inline-flex sm:w-auto sm:justify-start sm:gap-4 sm:px-6 sm:text-sm"
+          className="group flex w-full max-w-lg items-center justify-between gap-3 bg-store-accent px-4 py-4 text-left text-xs font-black uppercase leading-5 tracking-wide text-store-on-accent transition hover:bg-store-accent-hover disabled:cursor-wait disabled:opacity-70 sm:inline-flex sm:w-auto sm:justify-start sm:gap-4 sm:px-6 sm:text-sm"
         >
-          {isPending ? "REGISTRANDO..." : "REGISTRATE PARA EL ACCESO ANTICIPADO"}
+          {isPending ? "Registrando…" : "Entrar al refugio"}
           {!isPending && (
-            <span className="shrink-0 text-lg transition-transform group-hover:translate-x-1">
+            <span aria-hidden="true" className="shrink-0 text-lg motion-safe:transition-transform motion-safe:group-hover:translate-x-1">
               →
             </span>
           )}
@@ -55,20 +56,20 @@ export default function EarlyAccessButton({
         <LocalizedClientLink
           href="/account?view=register"
           data-analytics-event="early_access_cta_click"
-          className="group flex w-full max-w-lg items-center justify-between gap-3 bg-[#a8b38a] px-4 py-4 text-left text-xs font-black uppercase leading-5 tracking-wide text-[#10120e] transition hover:bg-[#bdc8a0] sm:inline-flex sm:w-auto sm:justify-start sm:gap-4 sm:px-6 sm:text-sm"
+          className="group flex w-full max-w-lg items-center justify-between gap-3 bg-store-accent px-4 py-4 text-left text-xs font-black uppercase leading-5 tracking-wide text-store-on-accent transition hover:bg-store-accent-hover sm:inline-flex sm:w-auto sm:justify-start sm:gap-4 sm:px-6 sm:text-sm"
         >
-          REGISTRATE PARA EL ACCESO ANTICIPADO
-          <span className="shrink-0 text-lg transition-transform group-hover:translate-x-1">
+          Entrar al refugio
+          <span aria-hidden="true" className="shrink-0 text-lg motion-safe:transition-transform motion-safe:group-hover:translate-x-1">
             →
           </span>
         </LocalizedClientLink>
       )}
 
-      {alert && (
+      {alert && createPortal(
         <div
           role={alert === "error" ? "alert" : "status"}
           aria-live="polite"
-          className="fixed left-1/2 top-20 z-[60] flex w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 items-start justify-between gap-3 border border-[#697154] bg-[#171b13] px-4 py-4 text-sm leading-5 text-[#f2f1e9] shadow-xl sm:items-center sm:px-5"
+          className="fixed left-1/2 top-20 z-[60] flex w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 items-start justify-between gap-3 border border-store-field-line bg-store-surface px-4 py-4 text-sm leading-5 text-store-text shadow-xl sm:items-center sm:px-5"
         >
           <span>
             {alert === "registered" && "Tu acceso fue registrado."}
@@ -81,11 +82,12 @@ export default function EarlyAccessButton({
             type="button"
             aria-label="Cerrar aviso"
             onClick={() => setAlert(null)}
-            className="shrink-0 text-[#b4bd8c] hover:text-white"
+            className="shrink-0 text-store-accent hover:text-store-text"
           >
             ×
           </button>
-        </div>
+        </div>,
+        document.body
       )}
     </>
   )

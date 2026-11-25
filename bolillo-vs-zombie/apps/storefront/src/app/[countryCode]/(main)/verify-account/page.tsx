@@ -13,7 +13,7 @@ export default function VerifyAccountPage() {
     <div className="w-full flex justify-center px-8 py-12">
       <Suspense
         fallback={
-          <p className="text-base-regular text-[#f2f1e9]">
+          <p className="text-base-regular text-store-text">
             Verifying your email...
           </p>
         }

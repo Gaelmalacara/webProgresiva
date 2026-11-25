@@ -35,9 +35,9 @@
   select:-webkit-autofill,
   select:-webkit-autofill:hover,
   select:-webkit-autofill:focus {
-    border: 1px solid #212121;
-    -webkit-text-fill-color: #212121;
-    -webkit-box-shadow: 0 0 0px 1000px #fff inset;
+    border: 1px solid rgb(var(--store-field-line));
+    -webkit-text-fill-color: rgb(var(--store-text));
+    -webkit-box-shadow: 0 0 0 1000px rgb(var(--store-field)) inset;
     transition: background-color 5000s ease-in-out 0s;
   }
 
@@ -55,7 +55,7 @@
   }
 
   .contrast-btn {
-    @apply px-4 py-2 border border-black rounded-full hover:bg-black hover:text-white transition-colors duration-200 ease-in;
+    @apply px-4 py-2 border border-store-line rounded-full hover:bg-store-accent hover:text-store-on-accent transition-colors duration-200 ease-in;
   }
 
   .text-xsmall-regular {
@@ -111,28 +111,165 @@
   }
 }
 
-/* Paleta principal de Bolillo vs Zombie */
 @layer base {
   :root {
-    --zombie-bg: #0c0e0b;
-    --zombie-surface: #171a14;
-    --zombie-surface-hover: #1a1d17;
-    --zombie-border: #34372e;
-    --zombie-accent: #a8b38a;
-    --zombie-accent-hover: #bdc8a0;
-    --zombie-text: #f2f1e9;
-    --zombie-text-muted: #a5a69f;
-    --zombie-text-subtle: #777a70;
+    color-scheme: dark;
+    --store-bg: 12 14 11;
+    --store-surface: 23 26 20;
+    --store-panel: 18 21 15;
+    --store-hover: 32 37 26;
+    --store-line: 52 55 46;
+    --store-field-line: 105 113 84;
+    --store-accent: 180 189 140;
+    --store-accent-hover: 189 200 160;
+    --store-on-accent: 16 18 14;
+    --store-text: 242 241 233;
+    --store-muted: 181 182 172;
+    --store-subtle: 157 161 146;
+    --store-field: 12 14 11;
+    --store-error: 255 167 171;
+    --store-art-glow: #282e21;
+  }
+
+  :root[data-theme="light"] {
+    color-scheme: light;
+    --store-bg: 248 247 242;
+    --store-surface: 255 255 255;
+    --store-panel: 241 241 232;
+    --store-hover: 230 233 221;
+    --store-line: 212 216 203;
+    --store-field-line: 127 139 119;
+    --store-accent: 70 99 56;
+    --store-accent-hover: 54 79 42;
+    --store-on-accent: 255 255 255;
+    --store-text: 37 42 34;
+    --store-muted: 76 85 71;
+    --store-subtle: 89 101 83;
+    --store-field: 255 255 255;
+    --store-error: 157 30 46;
+    --store-art-glow: #e7eadc;
+  }
+
+  :root[data-theme="night"] {
+    --store-bg: 9 10 13;
+    --store-surface: 21 23 29;
+    --store-panel: 16 18 24;
+    --store-hover: 31 36 47;
+    --store-line: 51 56 69;
+    --store-field-line: 104 115 138;
+    --store-accent: 162 180 212;
+    --store-accent-hover: 194 208 235;
+    --store-on-accent: 15 20 31;
+    --store-text: 244 245 247;
+    --store-muted: 183 191 207;
+    --store-subtle: 156 167 188;
+    --store-field: 13 15 21;
+    --store-error: 255 167 178;
+    --store-art-glow: #242c3c;
+  }
+
+  :root[data-theme] {
+    --bg-base: rgb(var(--store-surface));
+    --bg-base-hover: rgb(var(--store-hover));
+    --bg-subtle: rgb(var(--store-panel));
+    --bg-component-pressed: rgb(var(--store-hover));
+    --bg-disabled: rgb(var(--store-panel));
+    --bg-field: rgb(var(--store-field));
+    --bg-field-hover: rgb(var(--store-hover));
+    --bg-interactive: rgb(var(--store-accent));
+    --bg-overlay: rgb(0 0 0 / 55%);
+    --border-base: rgb(var(--store-line));
+    --border-interactive: rgb(var(--store-accent));
+    --button-neutral-hover: rgb(var(--store-hover));
+    --fg-base: rgb(var(--store-text));
+    --fg-medium-plus: rgb(var(--store-text));
+    --fg-subtle: rgb(var(--store-muted));
+    --fg-muted: rgb(var(--store-subtle));
+    --fg-disabled: rgb(var(--store-subtle));
+    --fg-interactive: rgb(var(--store-accent));
+    --fg-interactive-hover: rgb(var(--store-accent-hover));
+    --fg-on-color: rgb(var(--store-text));
+    --fg-error: rgb(var(--store-error));
+    --tag-red-text: rgb(var(--store-error));
   }
 
   body {
-    background-color: var(--zombie-bg);
-    color: var(--zombie-text);
+    @apply bg-store-bg text-store-text;
+  }
+
+  *, ::before, ::after {
+    border-color: rgb(var(--store-line));
+  }
+
+  :focus-visible {
+    outline: 2px solid rgb(var(--store-accent));
+    outline-offset: 2px;
   }
 
   ::selection {
-    background-color: var(--zombie-accent);
-    color: var(--zombie-bg);
+    @apply bg-store-accent text-store-on-accent;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :root[data-theme-changing] :where(body, [class*="store-"], [class*="ui-"]) {
+      transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :root[data-theme-changing] :where(body, [class*="store-"], [class*="ui-"]) {
+      transition-duration: 0s;
+    }
   }
 }
 
+.landing-chapter {
+  overflow: clip;
+}
+
+.landing-chapter :focus-visible {
+  outline: 2px solid rgb(var(--store-accent));
+  outline-offset: 3px;
+}
+
+@supports (animation-timeline: view()) and (animation-range: entry 0% exit 100%) {
+  @media (prefers-reduced-motion: no-preference) {
+    .landing-chapter {
+      --chapter-distance: clamp(1rem, 5vw, 5rem);
+      view-timeline: --landing-chapter block;
+      view-timeline-inset: 4rem 0;
+    }
+
+    .landing-chapter-content {
+      animation: landing-chapter-scroll auto linear both;
+      animation-timeline: --landing-chapter;
+      animation-range: entry 0% exit 100%;
+    }
+
+    .landing-hero-content {
+      --chapter-entry-offset: 0px;
+      --chapter-entry-opacity: 1;
+    }
+
+    .landing-chapter-content:has(:focus-visible) {
+      animation: none;
+    }
+  }
+}
+
+@keyframes landing-chapter-scroll {
+  entry 0% {
+    opacity: var(--chapter-entry-opacity, 0.35);
+    transform: translateX(var(--chapter-entry-offset, calc(-0.5 * var(--chapter-distance))));
+  }
+
+  entry 70%, exit 20% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  exit 85%, exit 100% {
+    opacity: 0.12;
+    transform: translateX(var(--chapter-distance));
+  }
+}

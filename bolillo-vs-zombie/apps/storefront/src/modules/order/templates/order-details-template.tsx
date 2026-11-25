@@ -21,7 +21,7 @@ const OrderDetailsTemplate: React.FC<OrderDetailsTemplateProps> = ({
         <h1 className="text-2xl-semi">Detalle de compra</h1>
         <LocalizedClientLink
           href="/account/orders"
-          className="flex gap-2 items-center text-[#a5a69f] hover:text-[#b4bd8c]"
+          className="flex gap-2 items-center text-store-muted hover:text-store-accent"
           data-testid="back-to-overview-button"
         >
           <XMark /> Volver a mis compras

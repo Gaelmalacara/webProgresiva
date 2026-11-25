@@ -1,14 +1,15 @@
 import { Metadata } from "next"
 
 import FeaturedProducts from "@modules/home/components/featured-products"
+import ArtPreview from "@modules/home/components/arte-gallery/art-preview"
 import Hero from "@modules/home/components/hero"
 import { listCollections } from "@lib/data/collections"
 import { getRegion } from "@lib/data/regions"
 import { retrieveCustomer } from "@lib/data/customer"
 
 export const metadata: Metadata = {
-  title: "Obsidian Interactive",
-  description: "Shop online with Obsidian Interactive.",
+  title: "Bolillo vs Zombie",
+  description: "El apocalipsis más mexicano. Descubre el arte de Bolillo vs Zombie y regístrate para el acceso anticipado.",
 }
 
 export default async function Home(props: {
@@ -32,13 +33,14 @@ export default async function Home(props: {
   }
 
   return (
-    <>
+    <div lang="es">
       <Hero isAuthenticated={Boolean(customer)} />
-      <div className="py-12">
-        <ul className="flex flex-col gap-x-6">
+      <ArtPreview />
+      {collections.length > 0 && (
+        <ul className="flex flex-col">
           <FeaturedProducts collections={collections} region={region} />
         </ul>
-      </div>
-    </>
+      )}
+    </div>
   )
 }

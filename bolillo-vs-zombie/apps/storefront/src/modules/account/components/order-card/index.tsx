@@ -28,7 +28,7 @@ const OrderCard = ({ order }: OrderCardProps) => {
       <div className="uppercase text-large-semi mb-1">
         #<span data-testid="order-display-id">{order.display_id}</span>
       </div>
-      <div className="flex items-center divide-x divide-[#34372e] text-small-regular text-[#a5a69f]">
+      <div className="flex items-center divide-x divide-store-line text-small-regular text-store-muted">
         <span className="pr-2" data-testid="order-created-at">
           {new Date(order.created_at).toLocaleDateString("es-MX")}
         </span>
@@ -51,9 +51,9 @@ const OrderCard = ({ order }: OrderCardProps) => {
               data-testid="order-item"
             >
               <Thumbnail thumbnail={i.thumbnail} images={[]} size="full" />
-              <div className="flex items-center text-small-regular text-[#f2f1e9]">
+              <div className="flex items-center text-small-regular text-store-text">
                 <span
-                  className="text-[#f2f1e9] font-semibold"
+                  className="text-store-text font-semibold"
                   data-testid="item-title"
                 >
                   {i.title}
@@ -66,10 +66,10 @@ const OrderCard = ({ order }: OrderCardProps) => {
         })}
         {numberOfProducts > 3 && (
           <div className="w-full h-full flex flex-col items-center justify-center">
-            <span className="text-small-regular text-[#a5a69f]">
+            <span className="text-small-regular text-store-muted">
               + {numberOfProducts - 3}
             </span>
-            <span className="text-small-regular text-[#a5a69f]">más</span>
+            <span className="text-small-regular text-store-muted">más</span>
           </div>
         )}
       </div>

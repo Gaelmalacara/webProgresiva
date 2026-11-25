@@ -8,7 +8,7 @@ type OrderDetailsProps = {
 const OrderDetails = ({ order }: OrderDetailsProps) => {
   return (
     <div>
-      <Text className="text-[#a5a69f]">
+      <Text className="text-store-muted">
         Enviamos la confirmación de tu compra a{" "}
         <span
           className="text-ui-fg-medium-plus font-semibold"
@@ -24,7 +24,7 @@ const OrderDetails = ({ order }: OrderDetailsProps) => {
           {new Date(order.created_at).toLocaleDateString("es-MX")}
         </span>
       </Text>
-      <Text className="mt-2 text-[#b4bd8c]">
+      <Text className="mt-2 text-store-accent">
         Número de compra: <span data-testid="order-id">{order.display_id}</span>
       </Text>
 

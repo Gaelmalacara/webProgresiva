@@ -1,174 +1,54 @@
 "use client"
 
-import { ArrowRightOnRectangle } from "@medusajs/icons"
-import { clx } from "@modules/common/components/ui"
+import { ArrowLeft, ArrowRightOnRectangle } from "@medusajs/icons"
+import { signout } from "@lib/data/customer"
+import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import { useParams, usePathname } from "next/navigation"
 
-import { signout } from "@lib/data/customer"
-import { HttpTypes } from "@medusajs/types"
-import LocalizedClientLink from "@modules/common/components/localized-client-link"
-import ChevronDown from "@modules/common/icons/chevron-down"
-import Package from "@modules/common/icons/package"
-import User from "@modules/common/icons/user"
+const accountLinks = [
+  { href: "/account", label: "Resumen", testId: "overview-link" },
+  { href: "/account/profile", label: "Perfil", testId: "profile-link" },
+  { href: "/account/orders", label: "Compras", testId: "orders-link" },
+]
 
-const AccountNav = ({
-  customer,
-}: {
-  customer: HttpTypes.StoreCustomer | null
-}) => {
+export default function AccountNav() {
   const route = usePathname()
-  const { countryCode } = useParams() as { countryCode: string }
-
-  const handleLogout = async () => {
-    await signout(countryCode)
-  }
+  const { countryCode } = useParams<{ countryCode: string }>()
 
   return (
-    <div>
-      <div className="small:hidden" data-testid="mobile-account-nav">
-        {route !== `/${countryCode}/account` ? (
-          <LocalizedClientLink
-            href="/account"
-            className="flex items-center gap-x-2 text-small-regular py-2"
-            data-testid="account-main-link"
-          >
-            <>
-              <ChevronDown className="transform rotate-90" />
-              <span>Mi cuenta</span>
-            </>
-          </LocalizedClientLink>
-        ) : (
-          <>
-            <div className="text-xl-semi mb-4 px-8">
-              Hola, {customer?.first_name}
-            </div>
-            <div className="text-base-regular">
-              <ul>
-                <li>
-                  <LocalizedClientLink
-                    href="/account/profile"
-                    className="flex items-center justify-between py-4 border-b border-[#34372e] px-8"
-                    data-testid="profile-link"
-                  >
-                    <>
-                      <div className="flex items-center gap-x-2">
-                        <User size={20} />
-                        <span>Perfil</span>
-                      </div>
-                      <ChevronDown className="transform -rotate-90" />
-                    </>
-                  </LocalizedClientLink>
-                </li>
-                <li>
-                  <LocalizedClientLink
-                    href="/account/orders"
-                    className="flex items-center justify-between py-4 border-b border-[#34372e] px-8"
-                    data-testid="orders-link"
-                  >
-                    <div className="flex items-center gap-x-2">
-                      <Package size={20} />
-                      <span>Compras</span>
-                    </div>
-                    <ChevronDown className="transform -rotate-90" />
-                  </LocalizedClientLink>
-                </li>
-                <li>
-                  <button
-                    type="button"
-                    className="flex items-center justify-between py-4 border-b border-[#34372e] px-8 w-full"
-                    onClick={handleLogout}
-                    data-testid="logout-button"
-                  >
-                    <div className="flex items-center gap-x-2">
-                      <ArrowRightOnRectangle />
-                      <span>Cerrar sesión</span>
-                    </div>
-                    <ChevronDown className="transform -rotate-90" />
-                  </button>
-                </li>
-              </ul>
-            </div>
-          </>
-        )}
-      </div>
-      <div className="hidden small:block" data-testid="account-nav">
-        <div>
-          <div className="pb-4">
-            <h3 className="text-base-semi">Mi cuenta</h3>
-          </div>
-          <div className="text-base-regular">
-            <ul className="flex mb-0 justify-start items-start flex-col gap-y-4">
-              <li>
-                <AccountNavLink
-                  href="/account"
-                  route={route!}
-                  data-testid="overview-link"
-                >
-                  Resumen
-                </AccountNavLink>
-              </li>
-              <li>
-                <AccountNavLink
-                  href="/account/profile"
-                  route={route!}
-                  data-testid="profile-link"
-                >
-                  Perfil
-                </AccountNavLink>
-              </li>
-              <li>
-                <AccountNavLink
-                  href="/account/orders"
-                  route={route!}
-                  data-testid="orders-link"
-                >
-                  Compras
-                </AccountNavLink>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={handleLogout}
-                  data-testid="logout-button"
-                >
-                  Cerrar sesión
-                </button>
-              </li>
-            </ul>
-          </div>
-        </div>
-      </div>
-    </div>
+    <nav aria-label="Mi cuenta" data-testid="account-nav">
+      <LocalizedClientLink href="/" className="inline-flex min-h-11 items-center gap-2 border border-store-line px-3 text-sm font-semibold text-store-accent hover:bg-store-hover">
+        <ArrowLeft aria-hidden="true" />
+        Volver al inicio
+      </LocalizedClientLink>
+      <ul className="my-4 flex flex-wrap gap-2 small:flex-col small:items-start">
+        {accountLinks.map(({ href, label, testId }) => {
+          const active = route === `/${countryCode}${href}`
+          return (
+            <li key={href}>
+              <LocalizedClientLink
+                href={href}
+                prefetch={href === "/account" ? false : undefined}
+                aria-current={active ? "page" : undefined}
+                className={`inline-flex min-h-11 items-center border px-3 text-sm hover:text-store-accent ${active ? "border-store-line bg-store-bg font-bold" : "border-transparent text-store-muted"}`}
+                data-testid={testId}
+              >
+                {label}
+              </LocalizedClientLink>
+            </li>
+          )
+        })}
+      </ul>
+      <form action={signout.bind(null, countryCode)}>
+        <button
+          type="submit"
+          className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg bg-[#a02232] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#861929] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-store-accent"
+          data-testid="logout-button"
+        >
+          <ArrowRightOnRectangle aria-hidden="true" />
+          Cerrar sesión
+        </button>
+      </form>
+    </nav>
   )
 }
-
-type AccountNavLinkProps = {
-  href: string
-  route: string
-  children: React.ReactNode
-  "data-testid"?: string
-}
-
-const AccountNavLink = ({
-  href,
-  route,
-  children,
-  "data-testid": dataTestId,
-}: AccountNavLinkProps) => {
-  const { countryCode }: { countryCode: string } = useParams()
-
-  const active = route.split(countryCode)[1] === href
-  return (
-    <LocalizedClientLink
-      href={href}
-      className={clx("text-[#a5a69f] hover:text-[#b4bd8c]", {
-        "text-[#f2f1e9] font-semibold": active,
-      })}
-      data-testid={dataTestId}
-    >
-      {children}
-    </LocalizedClientLink>
-  )
-}
-
-export default AccountNav

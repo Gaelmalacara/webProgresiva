@@ -100,7 +100,10 @@ module.exports = defineConfig({
                     height: 44px;
                     background: url("data:image/png;base64,${obsidianIcon}") center / contain no-repeat;
                   }
-                  #medusa aside nav.py-3 .gap-y-1 > div:not(:has(a[href$="/customers"])):not(:has(a[href$="/analytics"])):not(:has(a[href$="/early-access"])) {
+                  #medusa aside nav.py-3 .gap-y-1 > div:not(:has(a[href$="/customers"])):not(:has(a[href$="/analytics"])):not(:has(a[href$="/early-access"])):not(:has(a[href$="/game-tests"])) {
+                    display: none !important;
+                  }
+                  html:not([data-game-tests-access]) #medusa aside a[href$="/game-tests"] {
                     display: none !important;
                   }
                   #medusa aside > div > div > div > div:has(> div > div > a[href$="/settings"]) {
@@ -109,6 +112,24 @@ module.exports = defineConfig({
                 </style>
                 <script>
                   (() => {
+                    let gameTestsLink;
+                    const updateGameTestsLink = () => {
+                      const link = document.querySelector('#medusa aside a[href$="/game-tests"]');
+                      if (link === gameTestsLink) return;
+                      gameTestsLink = link;
+                      delete document.documentElement.dataset.gameTestsAccess;
+                      if (!link) return;
+                      fetch("/admin/game-tests", {
+                        credentials: "same-origin",
+                        cache: "no-store",
+                        signal: AbortSignal.timeout(12000),
+                      }).then((response) => {
+                        if (response.ok && link === gameTestsLink && link.isConnected) {
+                          document.documentElement.dataset.gameTestsAccess = "allowed";
+                        }
+                      }).catch(() => {});
+                    };
+
                     const updateLoginBranding = () => {
                       const heading = Array.from(document.querySelectorAll("h1")).find(
                         (element) => element.textContent?.trim() === "Bienvenido a Medusa"
@@ -123,13 +144,17 @@ module.exports = defineConfig({
                       document.title = "Bienvenido a Obsidian Interactive - Obsidian Interactive";
                     };
 
-                    const observer = new MutationObserver(updateLoginBranding);
+                    const observer = new MutationObserver(() => {
+                      updateLoginBranding();
+                      updateGameTestsLink();
+                    });
                     observer.observe(document.documentElement, {
                       childList: true,
                       subtree: true,
                       characterData: true,
                     });
                     updateLoginBranding();
+                    updateGameTestsLink();
                   })();
                 </script>
               `;

@@ -100,7 +100,7 @@ const CartDropdown = ({
           
             <PopoverPanel
               static
-              className="hidden small:block absolute top-[calc(100%+1px)] right-0 w-[420px] max-w-[calc(100vw-1rem)] overflow-hidden rounded-lg border border-[#34372e] bg-[rgba(12,14,11,0.78)] text-[#f2f1e9] shadow-2xl backdrop-blur-2xl"
+              className="hidden small:block absolute top-[calc(100%+1px)] right-0 w-[420px] max-w-[calc(100vw-1rem)] overflow-hidden rounded-lg border border-store-line bg-[rgba(12,14,11,0.78)] text-store-text shadow-2xl backdrop-blur-2xl"
               data-testid="nav-cart-dropdown"
             >
 
@@ -207,7 +207,7 @@ const CartDropdown = ({
             ) : (
               <div>
                 <div className="flex py-16 flex-col gap-y-4 items-center justify-center">
-                  <div className="bg-gray-900 text-small-regular flex items-center justify-center w-6 h-6 rounded-full text-white">
+                  <div className="bg-store-accent text-small-regular flex items-center justify-center w-6 h-6 rounded-full text-store-on-accent">
                     <span>0</span>
                   </div>
                   <span>Your shopping bag is empty.</span>

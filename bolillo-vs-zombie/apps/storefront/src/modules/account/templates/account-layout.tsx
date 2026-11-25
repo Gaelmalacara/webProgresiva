@@ -13,11 +13,11 @@ const AccountLayout: React.FC<AccountLayoutProps> = ({
   children,
 }) => {
   return (
-    <div className="flex-1 bg-[#0c0e0b] small:py-12" data-testid="account-page">
-      <div className="flex-1 content-container h-full max-w-5xl mx-auto border-y border-[#34372e] bg-[#171a14] text-[#f2f1e9] flex flex-col">
-        <div className="grid grid-cols-1  small:grid-cols-[240px_1fr] py-12">
-          <div>{customer && <AccountNav customer={customer} />}</div>
-          <div className="flex-1">{children}</div>
+    <div className="flex-1 bg-store-bg small:py-12" data-testid="account-page">
+      <div className="flex-1 content-container h-full max-w-5xl mx-auto border-y border-store-line bg-store-surface text-store-text flex flex-col">
+        <div className="grid min-w-0 grid-cols-1 gap-6 py-6 small:grid-cols-[200px_minmax(0,1fr)] small:gap-8 small:py-10">
+          <div>{customer && <AccountNav />}</div>
+          <div className="min-w-0">{children}</div>
         </div>
       </div>
     </div>
