@@ -6,6 +6,7 @@ export const PostGameRun = z
   .object({
     run_id: z.uuid().transform((value) => value.toLowerCase()),
     zombies_killed: z.number().int().min(0).max(1_000_000),
+    coins_collected: z.int32().min(0).optional(),
     duration_seconds: z.number().int().min(0).max(86_400),
     character_code: characterCode,
   })

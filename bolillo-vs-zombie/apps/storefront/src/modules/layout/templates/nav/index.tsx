@@ -27,6 +27,20 @@ export default async function Nav() {
             >
               Arte
             </LocalizedClientLink>
+            <LocalizedClientLink
+              href="/nosotros"
+              className="hidden min-h-11 items-center text-sm transition-colors duration-200 hover:text-store-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-store-accent sm:inline-flex"
+              data-testid="nav-about-link"
+            >
+              Nosotros
+            </LocalizedClientLink>
+            <LocalizedClientLink
+              href="/store"
+              className="hidden min-h-11 items-center text-sm transition-colors duration-200 hover:text-store-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-store-accent md:inline-flex"
+              data-testid="nav-shop-link"
+            >
+              Tienda
+            </LocalizedClientLink>
           </div>
 
           <div className="flex min-w-0 items-center justify-center">
@@ -36,7 +50,7 @@ export default async function Nav() {
               data-testid="nav-store-link"
               data-analytics-event="nav_home_click"
             >
-              BOLILLO VS ZOMBIE
+              BOLILLO VS ZOMBIS
             </LocalizedClientLink>
           </div>
 

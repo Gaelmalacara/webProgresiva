@@ -493,6 +493,22 @@
           "enumItems": [],
           "mappedType": "integer"
         },
+        "coins_collected": {
+          "name": "coins_collected",
+          "type": "integer",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "integer"
+        },
         "duration_seconds": {
           "name": "duration_seconds",
           "type": "integer",
@@ -604,6 +620,11 @@
           "name": "game_run_zombies_killed_nonnegative",
           "expression": "zombies_killed >= 0",
           "definition": "check ((zombies_killed >= 0))"
+        },
+        {
+          "name": "game_run_coins_collected_nonnegative",
+          "expression": "coins_collected >= 0",
+          "definition": "check ((coins_collected >= 0))"
         },
         {
           "name": "game_run_duration_seconds_nonnegative",

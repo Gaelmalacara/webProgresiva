@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#171a16">
+    <title>Sin conexión | Bolillo vs Zombis</title>
+    <style>
+      body {
+        display: grid;
+        min-height: 100vh;
+        margin: 0;
+        place-items: center;
+        background: #171a16;
+        color: #faf9ef;
+        font: 1rem/1.6 system-ui, sans-serif;
+      }
+      main { max-width: 30rem; padding: 2rem; }
+      h1 { line-height: 1.1; }
+      button, a {
+        display: inline-block;
+        margin: .5rem .75rem .5rem 0;
+        padding: .65rem 1rem;
+        border: 1px solid #cde58c;
+        border-radius: .35rem;
+        font: inherit;
+      }
+      button { background: #cde58c; color: #171a16; cursor: pointer; }
+      a { color: #cde58c; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p>Bolillo vs Zombis</p>
+      <h1>Estás sin conexión</h1>
+      <p>Vuelve a conectarte a internet para continuar.</p>
+      <button type="button" onclick="location.reload()">Reintentar</button>
+      <a href="/">Ir al inicio</a>
+    </main>
+  </body>
+</html>

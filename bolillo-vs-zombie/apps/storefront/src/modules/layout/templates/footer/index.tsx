@@ -14,7 +14,7 @@ export default function Footer() {
               href="/"
               className="text-xl font-bold tracking-widest text-store-text hover:text-store-accent transition-colors"
             >
-              BOLILLO VS ZOMBIE
+              BOLILLO VS ZOMBIS
             </LocalizedClientLink>
 
             <p className="mt-4 max-w-xs text-sm leading-6">

@@ -130,7 +130,7 @@ export async function middleware(request: NextRequest) {
     const isAllowedPage =
       localizedSegments.length === 0 ||
       (localizedSegments.length === 1 &&
-        ["arte", "verify-account"].includes(
+        ["arte", "nosotros", "store", "verify-account"].includes(
           localizedSegments[0].toLowerCase()
         )) ||
       localizedSegments[0]?.toLowerCase() === "account"

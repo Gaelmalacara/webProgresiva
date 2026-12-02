@@ -13,12 +13,42 @@ type GameProfile = {
   owned_characters: string[]
 }
 
-type GameCharacter = {
+export type GameCharacter = {
   code: string
   name: string
   description: string | null
   unlocked: boolean
   equipped: boolean
+}
+
+export async function getSkinShop() {
+  const headers = await getAuthHeaders()
+  let signedIn = Boolean(headers.authorization)
+
+  try {
+    if (signedIn) {
+      try {
+        const { characters } = await sdk.client.fetch<{ characters: GameCharacter[] }>(
+          "/store/game/characters",
+          { headers, cache: "no-store" }
+        )
+        return { characters, signedIn }
+      } catch (error) {
+        if (!(error instanceof FetchError) || (error.status !== 401 && error.status !== 403)) {
+          throw error
+        }
+        signedIn = false
+      }
+    }
+
+    const { characters } = await sdk.client.fetch<{ characters: GameCharacter[] }>(
+      "/store/skin-shop",
+      { cache: "no-store" }
+    )
+    return { characters, signedIn }
+  } catch {
+    return { characters: null, signedIn }
+  }
 }
 
 export async function getGameOverview() {

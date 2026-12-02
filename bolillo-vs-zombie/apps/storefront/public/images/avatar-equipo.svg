@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <clipPath id="circle"><circle cx="256" cy="256" r="249"/></clipPath>
+  </defs>
+  <g clip-path="url(#circle)">
+    <path fill="#b8d4f7" d="M0 0h512v512H0z"/>
+    <circle cx="198" cy="252" r="243" fill="#c9e0fc"/>
+    <g stroke="#000" stroke-width="15" stroke-linecap="round" stroke-linejoin="round">
+      <path fill="#43799f" d="M75 440v-29c0-28 15-47 42-56l97-36h84l97 36c27 9 42 28 42 56v29l-56 67H131z"/>
+      <path fill="#ffdbcc" d="M214 274h84v49l-42 43-42-43z"/>
+      <path fill="#eef7fa" d="m214 317 42 45 42-45 20 42-62 146-62-146z"/>
+      <path fill="#e68284" d="m244 395-14 61 26 49 26-49-14-61z"/>
+      <path fill="#e95f64" d="m256 362 24 21-12 16h-24l-12-16z"/>
+      <path fill="#335b78" d="M214 316c-24 37 6 139 42 189-36-18-79-71-94-103-7-16 19-20 10-35l-11-24zm84 0c24 37-6 139-42 189 36-18 79-71 94-103 7-16-19-20-10-35l11-24z"/>
+      <path fill="#ffdbcc" d="M163 166v42c0 7 5 12 15 13 5 43 34 76 78 76s73-33 78-76c10-1 15-6 15-13v-42l-23-46H187z"/>
+      <path fill="#335b78" d="M163 132c0-29 24-53 53-53h78c14 0 24 10 24 24 0 4 4 6 8 6 13 0 23 11 23 24v50h-14c-10 0-18-8-18-18v-7c0-12-12-20-23-16-25 8-51 8-76 0-11-4-23 4-23 16v7c0 10-8 18-18 18h-14v-17"/>
+    </g>
+  </g>
+  <circle cx="256" cy="256" r="248.5" fill="none" stroke="#000" stroke-width="15"/>
+</svg>

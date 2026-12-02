@@ -45,7 +45,7 @@ export default function EarlyAccessButton({
           data-analytics-event="early_access_cta_click"
           className="group flex w-full max-w-lg items-center justify-between gap-3 bg-store-accent px-4 py-4 text-left text-xs font-black uppercase leading-5 tracking-wide text-store-on-accent transition hover:bg-store-accent-hover disabled:cursor-wait disabled:opacity-70 sm:inline-flex sm:w-auto sm:justify-start sm:gap-4 sm:px-6 sm:text-sm"
         >
-          {isPending ? "Registrando…" : "Entrar al refugio"}
+          {isPending ? "Registrando…" : "Haz el preregistro gratis"}
           {!isPending && (
             <span aria-hidden="true" className="shrink-0 text-lg motion-safe:transition-transform motion-safe:group-hover:translate-x-1">
               →
@@ -58,7 +58,7 @@ export default function EarlyAccessButton({
           data-analytics-event="early_access_cta_click"
           className="group flex w-full max-w-lg items-center justify-between gap-3 bg-store-accent px-4 py-4 text-left text-xs font-black uppercase leading-5 tracking-wide text-store-on-accent transition hover:bg-store-accent-hover sm:inline-flex sm:w-auto sm:justify-start sm:gap-4 sm:px-6 sm:text-sm"
         >
-          Entrar al refugio
+          Haz el preregistro gratis
           <span aria-hidden="true" className="shrink-0 text-lg motion-safe:transition-transform motion-safe:group-hover:translate-x-1">
             →
           </span>

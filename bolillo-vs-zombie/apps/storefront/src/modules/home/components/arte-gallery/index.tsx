@@ -22,7 +22,7 @@ export default function ArteGallery() {
         <div className="mb-6 flex flex-col gap-4 border-b border-store-line pb-5 sm:mb-8 sm:gap-5 sm:pb-6 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.16em] text-store-subtle sm:mb-3 sm:text-xs sm:tracking-[0.25em]">
-              Archivo visual · Bolillo vs Zombie
+              Archivo visual · Bolillo vs Zombis
             </p>
             <h1 id="gallery-title" className="text-3xl font-black uppercase tracking-tight 2xsmall:text-4xl sm:text-5xl">
               Arte del juego

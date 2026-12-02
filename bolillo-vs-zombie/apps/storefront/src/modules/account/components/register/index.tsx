@@ -21,7 +21,7 @@ const Register = ({ setCurrentView }: Props) => {
     >
       <h1 className="text-large-semi uppercase mb-6">Crea tu cuenta</h1>
       <p className="text-center text-base-regular text-store-muted mb-4">
-        Regístrate en Bolillo vs Zombie y mantente al tanto de tus compras.
+        Regístrate en Bolillo vs Zombis y mantente al tanto de tus compras.
       </p>
       {message?.state === "verification_required" && (
         <div

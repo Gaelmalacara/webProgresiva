@@ -8,6 +8,7 @@ const GameRun = model
     run_id: model.text(),
     character: model.belongsTo(() => GameCharacter),
     zombies_killed: model.number(),
+    coins_collected: model.number().nullable(),
     duration_seconds: model.number(),
   })
   .indexes([
@@ -20,6 +21,10 @@ const GameRun = model
     {
       name: "game_run_zombies_killed_nonnegative",
       expression: "zombies_killed >= 0",
+    },
+    {
+      name: "game_run_coins_collected_nonnegative",
+      expression: "coins_collected >= 0",
     },
     {
       name: "game_run_duration_seconds_nonnegative",

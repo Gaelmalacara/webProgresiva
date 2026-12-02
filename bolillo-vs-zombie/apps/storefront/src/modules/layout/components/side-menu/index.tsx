@@ -13,9 +13,9 @@ import ThemeSelector from "../theme-selector"
 
 const SideMenuItems = {
   Inicio: "/",
-  /*Tienda: "/store",
-  Nosotros: "/account",
-  WorkShop: "/cart",
+  Nosotros: "/nosotros",
+  Tienda: "/store",
+  /*WorkShop: "/cart",
   Arte: "/",
   perfil: "/perfil",*/
 }

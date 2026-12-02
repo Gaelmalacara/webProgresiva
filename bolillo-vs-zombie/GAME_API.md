@@ -36,13 +36,14 @@ Respuesta `200 OK` de ejemplo tras registrar una partida.
   "total_runs": 1,
   "total_zombies_killed": 24,
   "best_run": 24,
+  "best_coins_collected": 120,
   "total_playtime_seconds": 318,
   "equipped_character": "example-free-character",
   "owned_characters": ["example-free-character"]
 }
 ```
 
-`best_run` es el máximo de eliminaciones en una partida. Las cuatro estadísticas empiezan en cero. `owned_characters` contiene códigos, y `equipped_character` puede ser `null` en el contrato. Errores esperados: `400` por clave publicable, `401` por JWT, `404` si falta el personaje inicial activo requerido.
+`best_run` es el máximo de eliminaciones en una partida. `best_coins_collected` es el mayor total de monedas enviado en una victoria de la cuenta. Devuelve `null` si aún no hay un puntaje de monedas y `0` si el único récord registrado es una victoria sin monedas. Las demás estadísticas numéricas empiezan en cero. `owned_characters` contiene códigos, y `equipped_character` puede ser `null` en el contrato. Errores esperados: `400` por clave publicable, `401` por JWT, `404` si falta el personaje inicial activo requerido.
 
 ## `GET /store/game/characters`
 
@@ -78,13 +79,15 @@ Usa `unlocked` para habilitar la selección y `equipped` para indicar la selecci
 
 Envía Bearer, clave publicable y JSON. `run_id` es un UUID. `zombies_killed` admite enteros de 0 a 1 000 000 y `duration_seconds` admite enteros de 0 a 86 400. `character_code` es el código del personaje usado, con 1 a 100 caracteres después de quitar espacios en los extremos. Debe estar activo y pertenecer al cliente. El cuerpo solo admite los campos del ejemplo.
 
+`coins_collected` es opcional y admite enteros de 0 a 2 147 483 647. En una victoria, envía `TotalCoinsCollected`, incluidas las monedas gastadas. Una victoria sin monedas envía `0`. Para una derrota, omite el campo. La respuesta devuelve `run.coins_collected: null` cuando se omite o cuando la partida es anterior a este campo.
+
 ```http
 POST /store/game/runs
 Authorization: Bearer <JWT_DE_CLIENTE>
 x-publishable-api-key: <CLAVE_PUBLICABLE>
 Content-Type: application/json
 
-{"run_id":"b65b268f-8542-44a2-a5f4-a1b965ddcf20","character_code":"example-free-character","zombies_killed":24,"duration_seconds":318}
+{"run_id":"b65b268f-8542-44a2-a5f4-a1b965ddcf20","character_code":"example-free-character","zombies_killed":24,"duration_seconds":318,"coins_collected":120}
 ```
 
 Primera petición aceptada, `201 Created`.
@@ -96,6 +99,7 @@ Primera petición aceptada, `201 Created`.
     "run_id": "b65b268f-8542-44a2-a5f4-a1b965ddcf20",
     "character_code": "example-free-character",
     "zombies_killed": 24,
+    "coins_collected": 120,
     "duration_seconds": 318
   }
 }

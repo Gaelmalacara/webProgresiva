@@ -2,7 +2,9 @@ import LocalizedClientLink from "@modules/common/components/localized-client-lin
 import Image from "next/image"
 import { artPieces } from "./art-pieces"
 
-const scenery = artPieces.filter((piece) => piece.category === "Escenarios")
+const scenery = artPieces
+  .filter((piece) => piece.category === "Escenarios")
+  .slice(-2)
 
 export default function ArtPreview() {
   return (

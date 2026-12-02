@@ -12,6 +12,46 @@ type ArtPiece = {
 
 export const artPieces: ArtPiece[] = [
   {
+    title: "JP, el protagonista",
+    description:
+      "La versión final del sprite de JP, el personaje que controlas al recorrer el pueblo y enfrentarte a los zombis.",
+    category: "Personajes",
+    image: "/images/jp-personaje.png",
+    width: 301,
+    height: 256,
+    imageAlt: "Sprite del protagonista JP",
+  },
+  {
+    title: "Zombi policía",
+    description:
+      "El uniforme policial permite reconocer de un vistazo a este enemigo entre los demás zombis del pueblo.",
+    category: "Personajes",
+    image: "/images/zombi-policia.png",
+    width: 257,
+    height: 256,
+    imageAlt: "Sprite de un zombi con uniforme policial",
+  },
+  {
+    title: "Mercados mexicanos",
+    description:
+      "Una hoja de sprites de fachadas comerciales que toma como referencia los mercados y locales de barrio para dar identidad a las calles del juego.",
+    category: "Escenarios",
+    image: "/images/mercados-mexicanos.png",
+    width: 300,
+    height: 256,
+    imageAlt: "Hoja de sprites de mercados y locales mexicanos",
+  },
+  {
+    title: "Objetos de la calle",
+    description:
+      "Elementos de mobiliario y decoración urbana que se pueden combinar al construir las calles del pueblo.",
+    category: "Objetos",
+    image: "/images/objetos-de-la-calle.png",
+    width: 272,
+    height: 256,
+    imageAlt: "Hoja de sprites de objetos y mobiliario de calle",
+  },
+  {
     title: "Bolillo de combate",
     description:
       "Un alimento de todos los días que, cuando se pone duro, se gradúa de pan a arma letal.",

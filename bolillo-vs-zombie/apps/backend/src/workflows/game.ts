@@ -12,9 +12,11 @@ type RunInput = PlayerInput & {
   run_id: string
   character_code: string
   zombies_killed: number
+  coins_collected?: number
   duration_seconds: number
 }
-type EquipInput = PlayerInput & { character_code: string }
+type CharacterInput = PlayerInput & { character_code: string }
+type CatalogInput = Partial<PlayerInput>
 
 const recordRunStep = createStep(
   "record-run",
@@ -28,6 +30,7 @@ const recordRunStep = createStep(
         run_id: result.run.run_id,
         character_code: character.code,
         zombies_killed: result.run.zombies_killed,
+        coins_collected: result.run.coins_collected ?? null,
         duration_seconds: result.run.duration_seconds,
       },
     })
@@ -44,7 +47,7 @@ const profileStep = createStep(
 
 const catalogStep = createStep(
   "catalog",
-  async (input: PlayerInput, { container }) => {
+  async (input: CatalogInput, { container }) => {
     const game: GameModuleService = container.resolve(GAME_MODULE)
     return new StepResponse(
       await game.getPlayerCharacterCatalog(input.customer_id)
@@ -54,10 +57,20 @@ const catalogStep = createStep(
 
 const equipStep = createStep(
   "equip",
-  async (input: EquipInput, { container }) => {
+  async (input: CharacterInput, { container }) => {
     const game: GameModuleService = container.resolve(GAME_MODULE)
     return new StepResponse(
       await game.equipPlayerCharacter(input.customer_id, input.character_code)
+    )
+  }
+)
+
+const claimShopCharacterStep = createStep(
+  "claim-shop-character",
+  async (input: CharacterInput, { container }) => {
+    const game: GameModuleService = container.resolve(GAME_MODULE)
+    return new StepResponse(
+      await game.claimShopCharacter(input.customer_id, input.character_code)
     )
   }
 )
@@ -76,13 +89,20 @@ export const gameProfileWorkflow = createWorkflow(
 )
 export const gameCharactersWorkflow = createWorkflow(
   "game-characters",
-  function (input: PlayerInput) {
+  function (input: CatalogInput) {
     return new WorkflowResponse(catalogStep(input))
   }
 )
 export const equipGameCharacterWorkflow = createWorkflow(
   "equip-game-character",
-  function (input: EquipInput) {
+  function (input: CharacterInput) {
     return new WorkflowResponse(equipStep(input))
+  }
+)
+
+export const claimShopCharacterWorkflow = createWorkflow(
+  "game-claim-shop-character",
+  function (input: CharacterInput) {
+    return new WorkflowResponse(claimShopCharacterStep(input))
   }
 )

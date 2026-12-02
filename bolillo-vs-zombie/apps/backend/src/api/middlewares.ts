@@ -49,6 +49,11 @@ export default defineMiddlewares({
       middlewares: [validateAndTransformBody(PostEquipCharacter)],
     },
     {
+      methods: ["POST"],
+      matcher: "/store/game/characters/claim",
+      middlewares: [validateAndTransformBody(PostEquipCharacter)],
+    },
+    {
       method: ['POST'],
       matcher: '/store/search',
       middlewares: [

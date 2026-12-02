@@ -4,7 +4,7 @@ import LoginTemplate from "@modules/account/templates/login-template"
 
 export const metadata: Metadata = {
   title: "Iniciar sesión",
-  description: "Inicia sesión o crea tu cuenta de Bolillo vs Zombie.",
+  description: "Inicia sesión o crea tu cuenta de Bolillo vs Zombis.",
 }
 
 export default async function Login(props: {

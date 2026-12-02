@@ -8,7 +8,7 @@ const Hero = ({ isAuthenticated }: { isAuthenticated: boolean }) => {
       <div className="border-b border-store-line">
         <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-3 px-4 py-4 sm:px-6 md:px-12">
           <p className="text-xs font-bold uppercase tracking-wider text-store-accent sm:text-sm sm:tracking-widest">
-            BOLILLO <span className="text-store-text">VS</span> ZOMBIE
+            BOLILLO <span className="text-store-text">VS</span> ZOMBIS
           </p>
 
           <span className="text-right text-xs font-semibold uppercase tracking-wider text-store-muted">
@@ -36,7 +36,7 @@ const Hero = ({ isAuthenticated }: { isAuthenticated: boolean }) => {
           <h1 id="landing-title" className="mb-5 max-w-full text-[clamp(2.5rem,9vw,4rem)] font-black uppercase leading-[0.95] tracking-tight lg:text-[clamp(3.5rem,6vw,6rem)]">
             BOLILLO
             <br />
-            <span className="text-store-accent">VS ZOMBIE</span>
+            <span className="text-store-accent">VS ZOMBIS</span>
           </h1>
 
           <p className="mb-7 max-w-lg text-sm leading-6 text-store-muted sm:mb-8 sm:text-lg sm:leading-7">

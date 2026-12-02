@@ -1,16 +1,19 @@
 import { MedusaError, MedusaService } from "@medusajs/framework/utils"
+import { z } from "@medusajs/framework/zod"
 import GameCharacter from "./models/game-character"
 import GamePlayerProfile from "./models/game-player-profile"
 import GameRun from "./models/game-run"
 import PlayerCharacter from "./models/player-character"
 
 type UnlockSource = "default" | "purchase" | "reward"
+const optionalRunCoins = z.int32().min(0).optional()
 
 type RecordGameRunInput = {
   customer_id: string
   run_id: string
   character_id: string
   zombies_killed: number
+  coins_collected?: number
   duration_seconds: number
 }
 
@@ -29,6 +32,7 @@ class GameModuleService extends MedusaService({
       ) ||
       !Number.isSafeInteger(input.zombies_killed) ||
       input.zombies_killed < 0 ||
+      !optionalRunCoins.safeParse(input.coins_collected).success ||
       !Number.isSafeInteger(input.duration_seconds) ||
       input.duration_seconds < 0
     ) {
@@ -63,7 +67,10 @@ class GameModuleService extends MedusaService({
     }
 
     try {
-      const run = await this.createGameRuns(input)
+      const run = await this.createGameRuns({
+        ...input,
+        coins_collected: input.coins_collected ?? null,
+      })
       return { run, created: true }
     } catch (error) {
       const duplicate = await this.findGameRun(input.customer_id, input.run_id)
@@ -137,6 +144,7 @@ class GameModuleService extends MedusaService({
     run_id: string
     character_code: string
     zombies_killed: number
+    coins_collected?: number
     duration_seconds: number
   }) {
     // An accepted UUID always returns the original run, even if its character
@@ -152,6 +160,7 @@ class GameModuleService extends MedusaService({
       run_id: input.run_id,
       character_id: character.id,
       zombies_killed: input.zombies_killed,
+      coins_collected: input.coins_collected,
       duration_seconds: input.duration_seconds,
     })
   }
@@ -195,6 +204,12 @@ class GameModuleService extends MedusaService({
         (best, run) => Math.max(best, run.zombies_killed),
         0
       ),
+      best_coins_collected: runs.reduce<number | null>(
+        (best, run) => run.coins_collected == null
+          ? best
+          : Math.max(best ?? 0, run.coins_collected),
+        null
+      ),
       total_playtime_seconds: runs.reduce(
         (sum, run) => sum + run.duration_seconds,
         0
@@ -208,14 +223,16 @@ class GameModuleService extends MedusaService({
     }
   }
 
-  async getPlayerCharacterCatalog(customerId: string) {
-    const { profile } = await this.assignDefaultCharacter(customerId)
+  async getPlayerCharacterCatalog(customerId?: string) {
+    const profile = customerId
+      ? (await this.assignDefaultCharacter(customerId)).profile
+      : null
     const [characters, inventory] = await Promise.all([
       this.listGameCharacters(
         { is_active: true },
         { take: null, order: { code: "ASC" } }
       ),
-      this.getPlayerInventory(customerId),
+      customerId ? this.getPlayerInventory(customerId) : [],
     ])
     const owned = new Set(inventory.map((item) => item.character_id))
     return {
@@ -226,9 +243,20 @@ class GameModuleService extends MedusaService({
         ability_name: character.ability_name,
         ability_description: character.ability_description,
         unlocked: owned.has(character.id),
-        equipped: profile.equipped_character_id === character.id,
+        equipped: profile?.equipped_character_id === character.id,
       })),
     }
+  }
+
+  async claimShopCharacter(customerId: string, characterCode: string) {
+    await this.assignDefaultCharacter(customerId)
+    const character = await this.getActiveCharacterByCode(characterCode)
+    const { created } = await this.unlockCharacter({
+      customer_id: customerId,
+      character_id: character.id,
+      unlock_source: "reward",
+    })
+    return { character_code: character.code, created }
   }
 
   async equipPlayerCharacter(customerId: string, characterCode: string) {
