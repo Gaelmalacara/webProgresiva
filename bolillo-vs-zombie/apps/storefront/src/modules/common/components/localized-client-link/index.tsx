@@ -21,9 +21,19 @@ const LocalizedClientLink = ({
   [x: string]: unknown
 }) => {
   const { countryCode } = useParams()
+  const localizedHref = `/${countryCode}${href}`
 
   return (
-    <Link href={`/${countryCode}${href}`} {...props}>
+    <Link
+      href={localizedHref}
+      onNavigate={(event) => {
+        if (!navigator.onLine && navigator.serviceWorker?.controller) {
+          event.preventDefault()
+          window.location.assign(localizedHref)
+        }
+      }}
+      {...props}
+    >
       {children}
     </Link>
   )
