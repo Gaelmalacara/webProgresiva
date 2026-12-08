@@ -32,13 +32,15 @@ export default function TeamPreview() {
           {team.map((member) => (
             <li key={member.name} className="min-w-0 border border-store-line bg-store-surface">
               <div className="grid place-items-center bg-[radial-gradient(ellipse_at_center,var(--store-art-glow),rgb(var(--store-surface))_75%)] p-4 sm:p-6">
-                <Image
-                  src="/images/avatar-equipo.svg"
-                  alt=""
-                  width={112}
-                  height={112}
-                  className="h-20 w-20 sm:h-28 sm:w-28"
-                />
+                <div className="relative h-20 w-20 overflow-hidden rounded-full sm:h-28 sm:w-28">
+                  <Image
+                    src={member.photo}
+                    alt=""
+                    fill
+                    sizes="(min-width: 640px) 112px, 80px"
+                    className="object-cover object-[center_40%]"
+                  />
+                </div>
               </div>
               <div className="border-t border-store-line px-3 py-3 sm:px-5">
                 <h3 className="text-sm font-bold sm:text-base">{member.name}</h3>

@@ -35,13 +35,15 @@ export default function NosotrosPage() {
             >
               <figure>
                 <div className="grid aspect-[4/3] max-h-[20rem] place-items-center border-b border-store-line bg-[radial-gradient(ellipse_at_center,var(--store-art-glow),rgb(var(--store-surface))_75%)] p-6 sm:p-8">
-                  <Image
-                    src="/images/avatar-equipo.svg"
-                    alt=""
-                    width={512}
-                    height={512}
-                    className="h-full w-full max-w-48 object-contain"
-                  />
+                  <div className="relative aspect-square w-full max-w-48 overflow-hidden rounded-full">
+                    <Image
+                      src={member.photo}
+                      alt=""
+                      fill
+                      sizes="192px"
+                      className="object-cover object-[center_40%]"
+                    />
+                  </div>
                 </div>
                 <figcaption className="p-4 sm:p-5">
                   <h2 className="text-base font-bold text-store-text sm:text-lg">
