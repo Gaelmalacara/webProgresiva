@@ -477,6 +477,22 @@
           "enumItems": [],
           "mappedType": "text"
         },
+        "character_code": {
+          "name": "character_code",
+          "type": "text",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "text"
+        },
         "zombies_killed": {
           "name": "zombies_killed",
           "type": "integer",

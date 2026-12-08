@@ -105,6 +105,20 @@ export default async function verifyPhase2({ container }: ExecArgs) {
   try {
     const a = await createPlayer()
     const b = await createPlayer()
+    const freeCodes = ["jp", "bolilloman", "burritoman", "mariachi", "frijolito"]
+    const assertFreeCatalog = async (token: string, equipped: string) => {
+      const catalog = await request("/store/game/characters", token)
+      expectStatus(catalog, 200)
+      for (const code of freeCodes) {
+        const entries = catalog.data.characters.filter((item: { code: string }) => item.code === code)
+        assert.equal(entries.length, 1)
+        assert.equal(entries[0].unlocked, true)
+        assert.equal(entries[0].equipped, code === equipped)
+        assert.deepEqual(Object.keys(entries[0]).sort(), [
+          "ability_description", "ability_name", "code", "description", "equipped", "name", "unlocked",
+        ])
+      }
+    }
     for (const url of ["/store/game/profile", "/store/game/characters"]) {
       expectStatus(await request(url), 401)
       expectStatus(await request(url, "invalid-token"), 401)
@@ -118,6 +132,7 @@ export default async function verifyPhase2({ container }: ExecArgs) {
       await request("/store/game/profile", a.token, undefined, false),
       400
     )
+    await assertFreeCatalog(a.token, "jp")
     const initial = await request("/store/game/profile", a.token)
     expectStatus(initial, 200)
     assert.equal(initial.data.total_runs, 0)
@@ -125,17 +140,22 @@ export default async function verifyPhase2({ container }: ExecArgs) {
     assert.equal(initial.data.best_run, 0)
     assert.equal(initial.data.total_playtime_seconds, 0)
     const code = initial.data.equipped_character as string
-    assert.ok(code)
+    assert.equal(code, "jp")
     assert.ok(initial.data.owned_characters.includes(code))
     const run = {
       run_id: randomUUID(),
       zombies_killed: 24,
       duration_seconds: 318,
-      character_code: code,
     }
-    const first = await request("/store/game/runs", a.token, run)
+    const first = await request("/store/game/runs", a.token, { ...run, character_code: "mariachi" })
     expectStatus(first, 201)
-    assert.equal(first.data.created, true)
+    assert.deepEqual(first.data, {
+      created: true,
+      run: { ...run, character_code: "mariachi", coins_collected: null },
+    })
+    const [stored] = await game.listGameRuns({ customer_id: a.id, run_id: run.run_id })
+    assert.equal(stored.character_code, "mariachi")
+    assert.equal((await request("/store/game/profile", a.token)).data.equipped_character, "jp")
     const repeat = await request("/store/game/runs", a.token, {
       ...run,
       run_id: run.run_id.toUpperCase(),
@@ -146,16 +166,18 @@ export default async function verifyPhase2({ container }: ExecArgs) {
     assert.equal(repeat.data.created, false)
     assert.deepEqual(repeat.data.run, first.data.run)
     // More than Medusa's default list page, proving totals aren't truncated.
+    const otherFreeCodes = freeCodes.filter((item) => item !== "mariachi")
     for (let index = 0; index < 21; index++) {
-      expectStatus(
-        await request("/store/game/runs", a.token, {
-          ...run,
-          run_id: randomUUID(),
-          zombies_killed: 1,
-          duration_seconds: 2,
-        }),
-        201
-      )
+      const characterCode = otherFreeCodes[index]
+      const result = await request("/store/game/runs", a.token, {
+        ...run,
+        run_id: randomUUID(),
+        zombies_killed: 1,
+        duration_seconds: 2,
+        ...(characterCode ? { character_code: characterCode } : {}),
+      })
+      expectStatus(result, 201)
+      assert.equal(result.data.run.character_code, characterCode ?? "jp")
     }
     const profile = await request("/store/game/profile", a.token)
     expectStatus(profile, 200)
@@ -232,18 +254,20 @@ export default async function verifyPhase2({ container }: ExecArgs) {
         run_id: randomUUID(),
         character_code: "missing",
       }),
-      404
+      400
     )
     await game.unlockCharacter({
       customer_id: a.id,
       character_id: locked.id,
-      unlock_source: "reward",
+      unlock_source: "purchase",
+      order_id: "verification-order",
     })
     const equipped = await request("/store/game/characters/equip", a.token, {
       character_code: locked.code,
     })
     expectStatus(equipped, 200)
     assert.equal(equipped.data.equipped_character, locked.code)
+    await assertFreeCatalog(a.token, locked.code)
     assert.equal(
       (await request("/store/game/profile", a.token)).data.equipped_character,
       locked.code
@@ -295,6 +319,9 @@ export default async function verifyPhase2({ container }: ExecArgs) {
       concurrent.filter((response) => response.status === 200).length,
       3
     )
+    for (const response of concurrent) {
+      assert.equal(response.data.run.character_code, locked.code)
+    }
     assert.equal(
       (await request("/store/game/profile", a.token)).data.total_runs,
       23

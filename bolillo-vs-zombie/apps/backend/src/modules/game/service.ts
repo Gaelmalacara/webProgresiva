@@ -1,5 +1,6 @@
 import { MedusaError, MedusaService } from "@medusajs/framework/utils"
 import { z } from "@medusajs/framework/zod"
+import { freeCharacterCodes } from "./free-characters"
 import GameCharacter from "./models/game-character"
 import GamePlayerProfile from "./models/game-player-profile"
 import GameRun from "./models/game-run"
@@ -55,11 +56,7 @@ class GameModuleService extends MedusaService({
       )
     }
 
-    const ownership = await this.listPlayerCharacters({
-      customer_id: input.customer_id,
-      character_id: input.character_id,
-    })
-    if (ownership.length === 0) {
+    if (!await this.isCharacterUnlocked(input.customer_id, character)) {
       throw new MedusaError(
         MedusaError.Types.INVALID_DATA,
         "Player does not own the character used in this run"
@@ -69,6 +66,7 @@ class GameModuleService extends MedusaService({
     try {
       const run = await this.createGameRuns({
         ...input,
+        character_code: character.code,
         coins_collected: input.coins_collected ?? null,
       })
       return { run, created: true }
@@ -142,7 +140,7 @@ class GameModuleService extends MedusaService({
   async recordPlayerRun(input: {
     customer_id: string
     run_id: string
-    character_code: string
+    character_code?: string
     zombies_killed: number
     coins_collected?: number
     duration_seconds: number
@@ -153,8 +151,12 @@ class GameModuleService extends MedusaService({
     if (existing) {
       return { run: existing, created: false }
     }
-    await this.assignDefaultCharacter(input.customer_id)
-    const character = await this.getActiveCharacterByCode(input.character_code)
+    const character = input.character_code === undefined
+      ? await this.getCharacterForRunFallback(input.customer_id)
+      : await this.getActiveCharacterByCode(
+        input.character_code,
+        MedusaError.Types.INVALID_DATA
+      )
     return this.recordGameRun({
       customer_id: input.customer_id,
       run_id: input.run_id,
@@ -163,6 +165,17 @@ class GameModuleService extends MedusaService({
       coins_collected: input.coins_collected,
       duration_seconds: input.duration_seconds,
     })
+  }
+
+  private async getCharacterForRunFallback(customerId: string) {
+    const profile = await this.findPlayerProfile(customerId)
+    if (profile?.equipped_character_id) {
+      const equipped = await this.getActiveCharacter(profile.equipped_character_id)
+      if (equipped && await this.isCharacterUnlocked(customerId, equipped)) {
+        return equipped
+      }
+    }
+    return this.getDefaultCharacter()
   }
 
   async getPlayerGameProfile(customerId: string) {
@@ -187,12 +200,18 @@ class GameModuleService extends MedusaService({
         ...(equippedId ? [equippedId] : []),
       ]),
     ]
-    const characters = characterIds.length ? await this.listGameCharacters(
-      { id: characterIds },
-      { take: null }
-    ) : []
+    const [characters, freeCharacters] = await Promise.all([
+      characterIds.length ? this.listGameCharacters(
+        { id: characterIds },
+        { take: null }
+      ) : [],
+      this.listGameCharacters(
+        { code: [...freeCharacterCodes], is_active: true },
+        { take: null }
+      ),
+    ])
     const codes = new Map(
-      characters.map((character) => [character.id, character.code])
+      characters.map((character) => [character.id, character.code] as const)
     )
     return {
       total_runs: runs.length,
@@ -217,9 +236,11 @@ class GameModuleService extends MedusaService({
       equipped_character: equippedId
         ? (codes.get(equippedId) ?? null)
         : null,
-      owned_characters: inventory
-        .map((item) => codes.get(item.character_id))
-        .filter((code): code is string => Boolean(code)),
+      owned_characters: [...new Set([
+        ...inventory.map((item) => codes.get(item.character_id))
+          .filter((code): code is string => Boolean(code)),
+        ...freeCharacters.map(({ code }) => code),
+      ])],
     }
   }
 
@@ -242,7 +263,8 @@ class GameModuleService extends MedusaService({
         description: character.description,
         ability_name: character.ability_name,
         ability_description: character.ability_description,
-        unlocked: owned.has(character.id),
+        unlocked: Boolean(customerId)
+          && (freeCharacterCodes.has(character.code) || owned.has(character.id)),
         equipped: profile?.equipped_character_id === character.id,
       })),
     }
@@ -266,11 +288,14 @@ class GameModuleService extends MedusaService({
     return { equipped_character: character.code }
   }
 
-  private async getActiveCharacterByCode(code: string) {
+  private async getActiveCharacterByCode(
+    code: string,
+    errorType: string = MedusaError.Types.NOT_FOUND
+  ) {
     const [character] = await this.listGameCharacters({ code, is_active: true })
     if (!character) {
       throw new MedusaError(
-        MedusaError.Types.NOT_FOUND,
+        errorType,
         "Active game character not found"
       )
     }
@@ -314,8 +339,7 @@ class GameModuleService extends MedusaService({
       )
     }
 
-    const ownership = await this.findPlayerCharacter(customerId, characterId)
-    if (!ownership) {
+    if (!await this.isCharacterUnlocked(customerId, character)) {
       throw new MedusaError(
         MedusaError.Types.INVALID_DATA,
         "Player does not own this character"
@@ -334,6 +358,31 @@ class GameModuleService extends MedusaService({
   }
 
   async assignDefaultCharacter(customerId: string) {
+    const character = await this.getDefaultCharacter()
+    const unlocked = await this.unlockCharacter({
+      customer_id: customerId,
+      character_id: character.id,
+      unlock_source: "default",
+    })
+    const profile = await this.getOrCreatePlayerProfile(customerId)
+
+    if (profile.equipped_character_id) {
+      return { ...unlocked, profile, equipped: false }
+    }
+
+    const [updatedProfile] = await this.updateGamePlayerProfiles({
+      selector: { id: profile.id, equipped_character_id: null },
+      data: { equipped_character_id: character.id },
+    })
+
+    return {
+      ...unlocked,
+      profile: updatedProfile ?? await this.retrieveGamePlayerProfile(profile.id),
+      equipped: Boolean(updatedProfile),
+    }
+  }
+
+  private async getDefaultCharacter() {
     const defaults = await this.listGameCharacters({
       is_active: true,
       is_default: true,
@@ -346,24 +395,15 @@ class GameModuleService extends MedusaService({
       )
     }
 
-    const character = defaults[0]
-    const unlocked = await this.unlockCharacter({
-      customer_id: customerId,
-      character_id: character.id,
-      unlock_source: "default",
-    })
-    const profile = await this.getOrCreatePlayerProfile(customerId)
+    return defaults[0]
+  }
 
-    if (profile.equipped_character_id) {
-      return { ...unlocked, profile, equipped: false }
-    }
-
-    const updatedProfile = await this.updateGamePlayerProfiles({
-      id: profile.id,
-      equipped_character_id: character.id,
-    })
-
-    return { ...unlocked, profile: updatedProfile, equipped: true }
+  private async isCharacterUnlocked(
+    customerId: string,
+    character: { id: string; code: string }
+  ) {
+    return freeCharacterCodes.has(character.code)
+      || Boolean(await this.findPlayerCharacter(customerId, character.id))
   }
 
   private async getActiveCharacter(characterId: string) {
