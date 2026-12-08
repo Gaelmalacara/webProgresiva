@@ -10,7 +10,7 @@ import type GameModuleService from "../modules/game/service"
 type PlayerInput = { customer_id: string }
 type RunInput = PlayerInput & {
   run_id: string
-  character_code: string
+  character_code?: string
   zombies_killed: number
   coins_collected?: number
   duration_seconds: number
@@ -23,12 +23,11 @@ const recordRunStep = createStep(
   async (input: RunInput, { container }) => {
     const game: GameModuleService = container.resolve(GAME_MODULE)
     const result = await game.recordPlayerRun(input)
-    const character = await game.retrieveGameCharacter(result.run.character_id)
     return new StepResponse({
       created: result.created,
       run: {
         run_id: result.run.run_id,
-        character_code: character.code,
+        character_code: result.run.character_code,
         zombies_killed: result.run.zombies_killed,
         coins_collected: result.run.coins_collected ?? null,
         duration_seconds: result.run.duration_seconds,

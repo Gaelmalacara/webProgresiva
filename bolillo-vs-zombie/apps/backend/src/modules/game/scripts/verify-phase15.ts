@@ -50,6 +50,7 @@ export default async function verifyPhase15({ container }: ExecArgs) {
     customer_id: customerId,
     run_id: randomUUID(),
     character_id: character.id,
+    character_code: character.code,
     zombies_killed: 12,
     duration_seconds: 60,
   }

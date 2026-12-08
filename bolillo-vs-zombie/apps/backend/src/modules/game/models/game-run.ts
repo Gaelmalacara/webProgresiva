@@ -7,6 +7,7 @@ const GameRun = model
     customer_id: model.text(),
     run_id: model.text(),
     character: model.belongsTo(() => GameCharacter),
+    character_code: model.text(),
     zombies_killed: model.number(),
     coins_collected: model.number().nullable(),
     duration_seconds: model.number(),
